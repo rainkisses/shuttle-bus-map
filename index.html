@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123a7a">
+<title>출퇴근버스 노선도 · 세종</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--navy:#123a7a;--navy2:#0b2450;--amber:#f5a400;--ink:#17233b;--mut:#68748c;--line:#dfe6f2;--bg:#eef3fb;--card:#fff}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;background:linear-gradient(180deg,#dbe8fb 0,#eef3fb 260px);color:var(--ink);word-break:keep-all}
+.wrap{max-width:880px;margin:0 auto;padding:14px 14px 96px}
+header{color:#fff;background:linear-gradient(135deg,var(--navy2),var(--navy) 55%,#1d63c9);border-radius:24px;padding:20px 20px 16px;box-shadow:0 14px 34px rgba(11,36,80,.28);position:relative;overflow:hidden}
+header:after{content:"";position:absolute;right:-46px;top:-46px;width:170px;height:170px;border:26px solid rgba(245,164,0,.35);border-radius:50%}
+.badge{display:inline-block;background:var(--amber);color:#3a2600;font-weight:800;font-size:11px;letter-spacing:.14em;padding:5px 10px;border-radius:999px}
+h1{margin:10px 0 4px;font-size:28px;letter-spacing:-.02em}
+.sub{margin:0;color:#c9dbf7;font-size:14px;line-height:1.5}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.seg{display:flex;background:#fff;border:1px solid var(--line);border-radius:16px;padding:5px;box-shadow:0 4px 14px rgba(18,58,122,.08)}
+.seg button{flex:1;border:0;background:transparent;padding:12px 6px;border-radius:12px;font:inherit;font-weight:800;font-size:15px;color:var(--mut);cursor:pointer;min-height:48px}
+.seg button.on{background:var(--navy);color:#ffb81e;box-shadow:0 4px 12px rgba(18,58,122,.35)}
+.seg.amber button.on{background:var(--amber);color:#3a2600;box-shadow:0 4px 12px rgba(245,164,0,.4)}
+.summary{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff7e0;border:1px solid #ffe1a1;border-radius:16px;padding:12px 14px;font-weight:700;font-size:14px}
+.summary .big{font-size:17px}
+.summary .cnt{margin-left:auto;color:#9a6200}
+.mapcard{margin-top:12px;background:linear-gradient(180deg,#f4f9ff,#e8f2e4);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 10px 28px rgba(18,58,122,.12)}
+.maphead{display:flex;justify-content:space-between;align-items:center;padding:12px 16px 4px;font-weight:800}
+.maphead small{color:var(--mut);font-weight:600}
+svg{display:block;width:100%;height:auto}
+.stopdot{cursor:pointer}
+.stopdot circle.core{fill:#fff;stroke:var(--navy);stroke-width:3}
+.stopdot.sel circle.core{fill:var(--amber);stroke:#8a5a00}
+.stopdot text{font-size:23px;font-weight:800;fill:var(--ink);paint-order:stroke;stroke:#f4f9ff;stroke-width:6px;stroke-linejoin:round}
+.stopdot text.tm{font-size:19px;fill:#c77400}
+.route{fill:none;stroke:var(--navy);stroke-width:7;stroke-linecap:round;opacity:.92}
+.route2{fill:none;stroke:#ffb81e;stroke-width:3;stroke-linecap:round;stroke-dasharray:2 14;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-16}}
+.river{fill:none;stroke:#8fc7ee;stroke-width:26;stroke-linecap:round;opacity:.65}
+.park{fill:#cde8c0;opacity:.8}
+.district{font-size:17px;font-weight:800;fill:#7d94b8;letter-spacing:.2em}
+.legend{display:flex;gap:14px;flex-wrap:wrap;padding:4px 16px 14px;color:var(--mut);font-size:12.5px}
+.legend i{display:inline-block;width:22px;height:5px;border-radius:3px;background:var(--navy);vertical-align:middle;margin-right:5px}
+h2{margin:22px 4px 10px;font-size:19px}
+.timeline{position:relative;margin-left:10px;padding-left:26px}
+.timeline:before{content:"";position:absolute;left:7px;top:14px;bottom:14px;width:3px;background:linear-gradient(var(--navy),#9db9e2);border-radius:3px}
+.item{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 15px;margin:0 0 10px;cursor:pointer;box-shadow:0 3px 10px rgba(18,58,122,.06)}
+.item:before{content:"";position:absolute;left:-26px;top:18px;width:13px;height:13px;border-radius:50%;background:#fff;border:3.5px solid var(--navy)}
+.item.first:before,.item.last:before{background:var(--navy);width:17px;height:17px;left:-28px;box-shadow:0 0 0 5px #ffe9b8}
+.item.sel{border-color:var(--amber);box-shadow:0 0 0 2px #ffd97a,0 8px 20px rgba(245,164,0,.22)}
+.row{display:flex;align-items:center;gap:8px}
+.name{font-weight:800;font-size:16.5px}
+.bus{font-size:11px;font-weight:800;color:#0d6fb8;background:#e2f1fd;border:1px solid #b8dcf7;padding:2px 7px;border-radius:7px}
+.time{margin-left:auto;font-weight:900;color:#d67d00;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.desc{margin-top:5px;color:var(--mut);font-size:13.5px;line-height:1.45}
+.note{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;color:var(--mut);font-size:13.5px;line-height:1.65}
+.install{position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:852px;margin:auto;border:0;border-radius:16px;background:var(--navy);color:#fff;font:inherit;font-weight:800;font-size:16px;padding:16px;box-shadow:0 12px 30px rgba(11,36,80,.4);cursor:pointer;display:none}
+.err{position:fixed;left:14px;bottom:86px;z-index:9;border:0;border-radius:12px;background:#c62828;color:#fff;font:inherit;font-weight:800;padding:11px 14px;display:none;cursor:pointer}
+@media(max-width:560px){h1{font-size:24px}.controls{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="badge">SHUTTLE BUS · 세종</span>
+  <h1>출퇴근버스 노선도</h1>
+  <p class="sub">호차를 고르고 출근·퇴근을 눌러 보세요.<br>지도 위 정류장이나 아래 목록을 누르면 서로 표시돼요.</p>
+</header>
+
+<div class="controls">
+  <div class="seg" id="carSeg" role="tablist" aria-label="호차 선택">
+    <button data-car="5" class="on">5호차 · 세종A</button>
+    <button data-car="6">6호차 · 세종B</button>
+  </div>
+  <div class="seg amber" id="dirSeg" role="tablist" aria-label="출근 퇴근 선택">
+    <button data-dir="go" class="on">출근 (회사행)</button>
+    <button data-dir="back">퇴근 (귀가행)</button>
+  </div>
+</div>
+
+<div class="summary" id="summary"></div>
+
+<section class="mapcard" aria-label="노선 지도">
+  <div class="maphead"><span id="mapTitle"></span><small>실제 위치 바탕 약도</small></div>
+  <svg id="map" viewBox="0 0 800 980" role="img" aria-label="버스 노선 약도"></svg>
+  <div class="legend"><span><i></i>버스 노선</span><span>● 정류장 (누르면 선택)</span><span>주황 숫자 = 정류장 시간</span><span>시간 없는 곳은 정해진 시간 없음</span></div>
+</section>
+
+<h2 id="listTitle">정류장 순서</h2>
+<div class="timeline" id="list"></div>
+
+<div class="note">
+  <b>안내</b><br>
+  · 회사 공지 「출퇴근 버스 노선 및 시간표」(26.10.12) 캡처를 옮긴 것입니다. 운행이 바뀌면 공지가 우선이에요.<br>
+  · 지도는 세종 실제 위치를 바탕으로 한 약도라 도로 모양과 조금 다를 수 있어요. 정류장 순서와 시간이 기준입니다.<br>
+  · <span style="color:#0d6fb8;font-weight:800">bus</span> 표시는 시내버스 정류장 자리에서 타는 곳이에요.
+</div>
+</div>
+
+<button class="install" id="installBtn">앱으로 설치하기</button>
+<button class="err" id="errBtn"></button>
+
+<script>
+// 정류장: [이름, 시간, 설명, bus표시, 지도 x, 지도 y]  (x·y는 세종 실제 위치 바탕 약도 좌표)
+const S5 = {
+ go:{label:"5호차 세종A · 출근", start:"출발 07:35 도램마을9단지", stops:[
+  ["도램마을9단지","07:35","도램마을9단지 버스정류장",1,640,120],
+  ["도담동 싱싱장터주차장","07:36","한신시티 맞은편 택시정거장",0,600,175],
+  ["해지개4교 앞","07:40","",0,520,215],
+  ["남세종종합청소년센터","07:41","남세종종합청소년센터 버스정류장",1,455,240],
+  ["가락마을18단지","07:45","가락마을18단지 정문",1,300,150],
+  ["가락마을10단지","07:49","가락마을10단지 정문 버스정류장",1,225,190],
+  ["가락마을1단지","07:52","가락마을1단지",0,205,285],
+  ["가락마을7단지","07:54","가락마을7단지 입구",0,260,345],
+  ["종촌동","08:00","MG새마을금고 앞",0,300,435],
+  ["다정프라자 앞","08:05","다정동 커뮤니티센터 버스정류장",1,330,520],
+  ["새뜸마을7단지","08:10","새뜸마을7단지 앞 버스정류장",1,415,640],
+  ["새뜸마을5단지","08:12","새뜸마을5단지 정문 버스정류장",1,450,665],
+  ["첫마을2단지","08:15","첫마을2단지 버스정류장",1,520,715],
+  ["첫마을7단지","08:17","첫마을7단지 버스정류장",1,590,760],
+  ["연구소","--:--","도착",0,640,905]]},
+ back:{label:"5호차 세종A · 퇴근", start:"출발 18:10 1연구동", stops:[
+  ["1연구동","18:10","연구소 출발",0,640,905],
+  ["첫마을7단지","--:--","첫마을7단지 앞",0,590,760],
+  ["첫마을2단지","--:--","첫마을2단지 버스정류장",1,520,715],
+  ["새뜸마을5단지","--:--","새뜸마을5단지 버스정류장",1,450,665],
+  ["새뜸마을10단지","--:--","새뜸마을10단지 버스정류장",1,405,600],
+  ["다정프라자","--:--","다정동 커뮤니티센터 버스정류장",1,330,520],
+  ["중촌동","--:--","중촌동 새마을금고 버스정류장",1,300,415],
+  ["가락마을7단지","--:--","가락마을7단지 버스정류장",1,265,320],
+  ["가락마을1단지","--:--","가락마을1단지 버스정류장",1,215,270],
+  ["가락마을10단지","--:--","가락마을10단지 버스정류장",1,235,205],
+  ["가락마을18단지","--:--","가락마을18단지 맞은편 새마을금고 버스정류장",1,300,150],
+  ["범지기마을3단지","--:--","범지기마을3단지 버스정류장",1,420,185],
+  ["충남대병원","--:--","충남대병원 맞은편",0,540,165],
+  ["도램마을9단지","--:--","도램마을9단지 버스정류장",1,640,120]]}
+};
+const S6 = {
+ go:{label:"6호차 세종B · 출근", start:"출발 07:50 산학연클러스트", stops:[
+  ["산학연클러스트 지원센터","07:50","버스정류장 위쪽",0,665,300],
+  ["새나루마을10단지","07:55","새나루마을10단지 버스정류장",1,600,370],
+  ["수루배마을6단지","08:00","수루배마을6단지 버스정류장",1,520,430],
+  ["수루배마을2단지","08:02","정문 맞은편",0,455,475],
+  ["보건사회연구원","08:04","보건사회연구원 앞",0,400,525],
+  ["세종지방경찰청","08:06","세종지방경찰청 버스정류장",1,345,575],
+  ["새샘마을3단지","08:08","새샘마을3단지 버스정류장",1,300,630],
+  ["보람초교","08:09","보람초교 맞은편 경찰서 버스정류장",1,270,685],
+  ["스마트허브빌딩","08:11","빌딩 앞 택시정류장",0,320,745],
+  ["펠리체타워","08:14","펠리체타워 옆 버스정류장",1,395,795],
+  ["세종터미널","08:16","세종터미널 버스정류장",1,470,840],
+  ["연구소","--:--","도착",0,600,925]]},
+ back:{label:"6호차 세종B · 퇴근", start:"출발 18:10 1연구동", stops:[
+  ["1연구동","18:10","연구소 출발",0,600,925],
+  ["세종터미널","--:--","맞은편 버스정류장",1,470,840],
+  ["펠리체타워","--:--","맞은편 버스정류장",1,395,795],
+  ["스마트허브빌딩","--:--","맞은편 버스정류장",1,320,745],
+  ["보람초교","--:--","보람초교 앞",1,270,685],
+  ["새샘마을3단지","--:--","맞은편 버스정류장",1,300,630],
+  ["세종지방경찰청","--:--","맞은편 버스정류장",1,345,575],
+  ["보건사회연구원","--:--","연구원 맞은편",0,400,525],
+  ["수루배마을2단지","--:--","2단지 앞 버스정류장",1,455,475],
+  ["반곡고교","--:--","반곡고교 앞",0,545,410],
+  ["새나루마을10단지","--:--","새나루마을10단지 버스정류장",1,600,370],
+  ["산학연클러스트 지원센터","--:--","버스정류장 위쪽",0,665,300]]}
+};
+const DATA={"5":S5,"6":S6};
+let car="5", dir="go", sel=-1;
+const $=s=>document.querySelector(s);
+
+function smoothPath(pts){
+  if(pts.length<3) return "M"+pts.map(p=>p.join(",")).join(" L");
+  let d=`M${pts[0][0]},${pts[0][1]}`;
+  for(let i=0;i<pts.length-1;i++){
+    const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];
+    const c1x=p1[0]+(p2[0]-p0[0])/6, c1y=p1[1]+(p2[1]-p0[1])/6;
+    const c2x=p2[0]-(p3[0]-p1[0])/6, c2y=p2[1]-(p3[1]-p1[1])/6;
+    d+=` C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${p2[0]},${p2[1]}`;
+  }
+  return d;
+}
+function render(){
+  const r=DATA[car][dir], stops=r.stops;
+  $("#summary").innerHTML=`<span class="big">${r.start}</span><span>→ ${stops[stops.length-1][0]}</span><span class="cnt">총 ${stops.length}개 정류장</span>`;
+  $("#mapTitle").textContent=r.label+" 노선";
+  $("#listTitle").textContent=r.label+" · 정류장 순서";
+  const pts=stops.map(s=>[s[4],s[5]]);
+  const path=smoothPath(pts);
+  let labels="";
+  stops.forEach((s,i)=>{
+    const anchor = s[4]>560 ? "end" : (s[4]<240 ? "start" : "middle");
+    const dx = anchor==="end" ? -20 : anchor==="start" ? 20 : 0;
+    const dy = (i%2? 44 : -28);
+    labels+=`<g class="stopdot${i===sel?" sel":""}" data-i="${i}" tabindex="0" role="button" aria-label="${s[0]} ${s[1]}">
+      <circle cx="${s[4]}" cy="${s[5]}" r="26" fill="transparent"></circle>
+      <circle class="core" cx="${s[4]}" cy="${s[5]}" r="${i===0||i===stops.length-1?13:9}"></circle>
+      <text x="${s[4]+dx}" y="${s[5]+dy}" text-anchor="${anchor}">${s[0]}</text>
+      ${s[1]!=="--:--"?`<text class="tm" x="${s[4]+dx}" y="${s[5]+dy+25}" text-anchor="${anchor}">${s[1]}</text>`:""}
+    </g>`;
+  });
+  const xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]);
+  const vx=Math.max(0,Math.min(...xs)-150), vy=Math.max(0,Math.min(...ys)-80);
+  const vw=Math.min(800,Math.max(...xs)+150)-vx, vh=Math.min(980,Math.max(...ys)+90)-vy;
+  $("#map").setAttribute("viewBox",`${vx} ${vy} ${vw} ${vh}`);
+  $("#map").innerHTML=`
+    <ellipse class="park" cx="150" cy="120" rx="150" ry="90"/>
+    <ellipse class="park" cx="690" cy="560" rx="140" ry="120"/>
+    <ellipse class="park" cx="140" cy="820" rx="160" ry="100"/>
+    <path class="river" d="M-20,880 C180,800 330,905 520,855 C650,822 740,860 830,820"/>
+    <text class="district" x="70" y="70">고 운 동</text>
+    <text class="district" x="585" y="70">도 담 동</text>
+    <text class="district" x="620" y="250">반 곡 동</text>
+    <text class="district" x="120" y="500">종 촌 · 다 정</text>
+    <text class="district" x="95" y="720">보 람 동</text>
+    <text class="district" x="600" y="800" fill="#5b9bd5">금 강</text>
+    <text x="748" y="52" font-size="20" font-weight="900" fill="#123a7a">북 ↑</text>
+    <path class="route" d="${path}"/>
+    <path class="route2" d="${path}"/>
+    ${labels}`;
+  document.querySelectorAll(".stopdot").forEach(g=>{
+    const pick=()=>select(+g.dataset.i,true);
+    g.addEventListener("click",pick);
+    g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick();}});
+  });
+  $("#list").innerHTML=stops.map((s,i)=>`
+    <article class="item${i===0?" first":""}${i===stops.length-1?" last":""}${i===sel?" sel":""}" data-i="${i}">
+      <div class="row"><span class="name">${s[0]}</span>${s[3]?'<span class="bus">bus</span>':""}<span class="time">${s[1]}</span></div>
+      ${s[2]?`<div class="desc">${s[2]}</div>`:""}
+    </article>`).join("");
+  document.querySelectorAll(".item").forEach(el=>el.addEventListener("click",()=>select(+el.dataset.i,false)));
+}
+function select(i,scrollList){
+  sel = (sel===i? -1 : i);
+  render();
+  if(sel>=0 && scrollList){
+    const el=document.querySelector(`.item[data-i="${sel}"]`);
+    if(el) el.scrollIntoView({behavior:"smooth",block:"center"});
+  }
+}
+$("#carSeg").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  car=b.dataset.car; sel=-1;
+  document.querySelectorAll("#carSeg button").forEach(x=>x.classList.toggle("on",x===b));
+  render();
+});
+$("#dirSeg").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  dir=b.dataset.dir; sel=-1;
+  document.querySelectorAll("#dirSeg button").forEach(x=>x.classList.toggle("on",x===b));
+  render();
+});
+render();
+
+// 오류 진단 버튼 (표준)
+const errs=[];
+window.addEventListener("error",e=>{
+  errs.push(`${new Date().toLocaleTimeString()} ${e.message} (${e.filename||""}:${e.lineno||""})`);
+  const b=$("#errBtn"); b.style.display="block"; b.textContent=`오류 ${errs.length}건 · 내용 보기/복사`;
+});
+$("#errBtn").addEventListener("click",async()=>{
+  const t=errs.join("\n");
+  try{await navigator.clipboard.writeText(t); alert("오류 내용을 복사했어요.\n\n"+t);}
+  catch(_){alert(t);}
+});
+
+// PWA 설치
+let deferred=null;
+window.addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault(); deferred=e;
+  if(!matchMedia("(display-mode: standalone)").matches) $("#installBtn").style.display="block";
+});
+$("#installBtn").addEventListener("click",async()=>{
+  if(!deferred) return;
+  deferred.prompt(); await deferred.userChoice; deferred=null;
+  $("#installBtn").style.display="none";
+});
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
