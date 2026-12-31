@@ -150,7 +150,7 @@ footer{margin-top:18px;color:var(--mut);font-size:13px;text-align:center;line-he
 <div id="searchResults"></div>
 </section>
 
-<footer>출퇴근버스 · 셔틀버스 노선도 · v11 · 2026-12-31<br>출처 공지: 출퇴근 26.10.12 · 셔틀 26.10.14</footer>
+<footer>출퇴근버스 · 셔틀버스 노선도 · v12 · 2026-12-31<br>출처 공지: 출퇴근 26.10.12 · 셔틀 26.10.14</footer>
 </div>
 <button class="install" id="installBtn">앱으로 설치하기</button>
 <button class="err" id="errBtn"></button>
@@ -279,10 +279,11 @@ function render(){
 let shId=0;const SH_INDEX=[];
 $("#shuttleGroups").innerHTML=SHUTTLE.map(g=>`<div class="group"><h2>${esc(g.title)}</h2>`+g.items.map(it=>{
   const id="sh"+(shId++);SH_INDEX.push({id,item:it,group:g.title});
-  const via=it.stops.map(s=>s[0]).join(" · ");
+  const via=it.stops.map(s=>s[0].replace(/[\[\]]/g,"")+(s[1]&&s[1]!=="--:--"?" "+s[1]:"")).join(" → ");
+  const f=it.stops[0],head=(f[1]&&f[1]!=="--:--"?f[1]+" ":"")+f[0].replace(/[\[\]]/g,"")+" 출발";
   return `<div class="shcard" id="${id}">
     <button class="shhead" data-sh="${id}" aria-expanded="false"><span class="tag ${esc(it.tag)}">${esc(it.tag)}</span>
-    <span class="t">${esc(it.title)}</span><span class="tm">운행 ${esc(it.time)}</span>
+    <span class="t">${esc(head)}</span><span class="tm">${esc(it.title)}</span>
     <span class="via">${esc(via)}</span></button>
     <div class="shbody">${it.note?`<div class="shnote">${esc(it.note)}</div>`:""}
     <table><tr><th>정류장</th><th>시간</th><th>비고</th></tr>
