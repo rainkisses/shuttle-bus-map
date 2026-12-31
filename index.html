@@ -109,7 +109,6 @@ footer{margin-top:18px;color:var(--mut);font-size:13px;text-align:center;line-he
 <nav class="tabs" id="tabs" aria-label="큰 메뉴">
   <button data-tab="commute" class="on">출퇴근버스</button>
   <button data-tab="shuttle">셔틀버스</button>
-  <button data-tab="search">정류장 찾기</button>
 </nav>
 
 <section id="panel-commute">
@@ -144,14 +143,8 @@ footer{margin-top:18px;color:var(--mut);font-size:13px;text-align:center;line-he
 <div class="han" id="hanmaeum"></div>
 </section>
 
-<section id="panel-search" hidden>
-<h2>정류장 찾기</h2>
-<input class="searchbox" id="searchInput" type="search" placeholder="정류장 이름을 입력하세요. 예: 반석역, 복지관, 종촌" aria-label="정류장 검색">
-<p style="color:var(--mut);font-size:13.5px;line-height:1.6">출퇴근버스 1~8호차와 셔틀버스 전체에서 찾아요. 결과를 누르면 해당 노선으로 이동해요.</p>
-<div id="searchResults"></div>
-</section>
 
-<footer>출퇴근버스 · 셔틀버스 노선도 · v13 · 2026-12-31<br>출처 공지: 출퇴근 26.10.12 · 셔틀 26.10.14</footer>
+<footer>출퇴근버스 · 셔틀버스 노선도 · v14 · 2026-12-31<br>출처 공지: 출퇴근 26.10.12 · 셔틀 26.10.14</footer>
 </div>
 <button class="install" id="installBtn">앱으로 설치하기</button>
 <button class="err" id="errBtn"></button>
@@ -167,7 +160,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 // 탭
 function showTab(t){
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
-  ["commute","shuttle","search"].forEach(x=>$("#panel-"+x).hidden=x!==t);
+  ["commute","shuttle"].forEach(x=>$("#panel-"+x).hidden=x!==t);
   window.scrollTo({top:0});
 }
 $("#tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)showTab(b.dataset.tab);});
@@ -254,7 +247,9 @@ function showDetail(){
   const stops=DATA[car][dir].stops,d=$("#detail");
   if(sel<0){d.style.display="none";return;}
   const st=stops[sel];d.style.display="block";
-  const q=encodeURIComponent(((car==="5"||car==="6")?"세종 ":"대전 ")+st[0]+" "+(st[2]||""));
+  let lm=(st[2]||"").replace(/버스정류장|버스정류소|정류장|정류소|승강장|맞은편|건너편|소내 구간|도착/g,"").trim();
+  if(!lm||lm.length<2)lm=st[0];
+  const q=encodeURIComponent(((car==="5"||car==="6")?"세종 ":"대전 ")+lm);
   d.innerHTML=`<b>${sel+1}. ${esc(st[0])}</b> &nbsp;<span style="color:#d67d00;font-weight:900">${st[1]==="--:--"?"정해진 시간 없음":esc(st[1])}</span>${st[3]?' <span class="bus">버스</span>':""}<br>${esc(st[2]||"")}<br><a class="maplink" target="_blank" rel="noopener" href="https://map.naver.com/p/search/${q}">네이버지도에서 보기</a>`;
 }
 function renderList(){
@@ -326,31 +321,6 @@ document.querySelectorAll("[data-linkcar]").forEach(b=>b.addEventListener("click
 })();
 $("#hanmaeum").innerHTML=HANMAEUM.map((n,i)=>`<div><i>${i+1}</i>${esc(n)}</div>`).join("");
 
-// 검색
-function doSearch(q){
-  q=q.trim();const box=$("#searchResults");
-  if(!q){box.innerHTML="";return;}
-  const out=[];
-  Object.keys(DATA).forEach(c=>["go","back"].forEach(dd=>DATA[c][dd].stops.forEach((s,i)=>{
-    if(s[0].includes(q)||(s[2]||"").includes(q))out.push({kind:"commute",car:c,dir:dd,idx:i,
-      title:s[0],meta:`${DATA[c][dd].label} · ${i+1}번째 정류장 · ${s[1]==="--:--"?"정해진 시간 없음":s[1]}${s[2]?" · "+s[2]:""}`});
-  })));
-  SH_INDEX.forEach(x=>x.item.stops.forEach(s=>{
-    if(s[0].includes(q))out.push({kind:"shuttle",id:x.id,title:s[0],
-      meta:`셔틀버스 · ${x.group} · ${x.item.title} 운행 ${x.item.time} · ${s[1]||"시간표 캡처 없음"}${s[2]?" · "+s[2]:""}`});
-  }));
-  HANMAEUM.forEach((n,i)=>{if(n.includes(q))out.push({kind:"han",title:n,meta:`한마음 정류장 위치 ${i+1}번`});});
-  box.innerHTML=out.length?out.slice(0,80).map((r,i)=>`<button class="result" data-r="${i}"><b>${esc(r.title)}</b><span class="meta">${esc(r.meta)}</span></button>`).join("")
-    :`<div class="note">「${esc(q)}」 정류장을 찾지 못했어요. 다른 이름으로 찾아보세요.</div>`;
-  box.querySelectorAll("[data-r]").forEach(b=>b.addEventListener("click",()=>{
-    const r=out[+b.dataset.r];
-    if(r.kind==="commute")setRoute(r.car,r.dir,r.idx);
-    else if(r.kind==="shuttle"){showTab("shuttle");const card=document.getElementById(r.id);
-      card.classList.add("open");card.scrollIntoView({block:"center"});}
-    else{showTab("shuttle");$("#hanmaeum").scrollIntoView({block:"center"});}
-  }));
-}
-$("#searchInput").addEventListener("input",e=>doSearch(e.target.value));
 render();
 
 // 오류 진단 버튼 (표준)
