@@ -8,6 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="assets/hatch-maps.css">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--navy:#123a7a;--navy2:#0b2450;--amber:#f5a400;--ink:#17233b;--mut:#68748c;--line:#dfe6f2;--bg:#eef3fb;--card:#fff}
@@ -59,7 +60,15 @@ h2{margin:22px 4px 10px;font-size:19px}
 .note{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;color:var(--mut);font-size:13.5px;line-height:1.65}
 .install{position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:852px;margin:auto;border:0;border-radius:16px;background:var(--navy);color:#fff;font:inherit;font-weight:800;font-size:16px;padding:16px;box-shadow:0 12px 30px rgba(11,36,80,.4);cursor:pointer;display:none}
 .err{position:fixed;left:14px;bottom:86px;z-index:9;border:0;border-radius:12px;background:#c62828;color:#fff;font:inherit;font-weight:800;padding:11px 14px;display:none;cursor:pointer}
-@media(max-width:560px){h1{font-size:24px}.controls{grid-template-columns:1fr}}
+#map{height:520px!important;width:100%}#map>*{height:100%!important}
+.pin{width:26px;height:26px;border-radius:50%;background:#123a7a;color:#fff;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(11,36,80,.45);cursor:pointer}
+.pin--on{background:#f5a400;color:#3a2600;transform:scale(1.25)}
+.detail{margin:0 14px 14px;background:#fff7e0;border:1px solid #ffe1a1;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.55;display:none}
+.detail b{font-size:16px}
+.attrib{padding:0 16px 12px;font-size:11.5px;color:var(--mut)}
+.attrib a{color:var(--mut)}
+#mapFallback{display:none;width:100%;height:auto}
+@media(max-width:560px){#map{height:440px!important}h1{font-size:24px}.controls{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -67,7 +76,7 @@ h2{margin:22px 4px 10px;font-size:19px}
 <header>
   <span class="badge">SHUTTLE BUS · 세종</span>
   <h1>출퇴근버스 노선도</h1>
-  <p class="sub">호차를 고르고 출근·퇴근을 눌러 보세요.<br>지도 위 정류장이나 아래 목록을 누르면 서로 표시돼요.</p>
+  <p class="sub">호차를 고르고 출근·퇴근을 눌러 보세요.<br>지도 위 핀이나 아래 목록을 누르면 서로 표시돼요. 두 손가락으로 확대할 수 있어요.</p>
 </header>
 
 <div class="controls">
@@ -84,9 +93,12 @@ h2{margin:22px 4px 10px;font-size:19px}
 <div class="summary" id="summary"></div>
 
 <section class="mapcard" aria-label="노선 지도">
-  <div class="maphead"><span id="mapTitle"></span><small>실제 위치 바탕 약도</small></div>
-  <svg id="map" viewBox="0 0 800 980" role="img" aria-label="버스 노선 약도"></svg>
-  <div class="legend"><span><i></i>버스 노선</span><span>● 정류장 (누르면 선택)</span><span>주황 숫자 = 정류장 시간</span><span>시간 없는 곳은 정해진 시간 없음</span></div>
+  <div class="maphead"><span id="mapTitle"></span><small>실제 도로지도 · 확대/이동 가능</small></div>
+  <div id="map" role="img" aria-label="버스 노선 도로지도"></div>
+  <img id="mapFallback" src="assets/map-fallback.png" width="800" height="520" alt="세종 출퇴근버스 정류장 위치 지도">
+  <div class="detail" id="detail"></div>
+  <div class="legend"><span><i></i>노선 연결선</span><span>빨간 핀 = 정류장 (누르면 상세)</span><span>핀 위치는 단지·건물 기준이라 실제 승차 지점과 조금 다를 수 있어요</span></div>
+  <div class="attrib"><a href="https://www.facebook.com/maps/attribution_terms" target="_blank" rel="noopener">© OpenStreetMap contributors, Map Data Legal Notices</a></div>
 </section>
 
 <h2 id="listTitle">정류장 순서</h2>
@@ -95,7 +107,7 @@ h2{margin:22px 4px 10px;font-size:19px}
 <div class="note">
   <b>안내</b><br>
   · 회사 공지 「출퇴근 버스 노선 및 시간표」(26.10.12) 캡처를 옮긴 것입니다. 운행이 바뀌면 공지가 우선이에요.<br>
-  · 지도는 세종 실제 위치를 바탕으로 한 약도라 도로 모양과 조금 다를 수 있어요. 정류장 순서와 시간이 기준입니다.<br>
+  · 실제 도로지도 위에 정류장을 표시했어요. 핀은 단지·건물 위치 기준이라 실제 승차 지점과 조금 다를 수 있고, 노선선은 정류장을 이은 선이라 버스가 지나는 도로와 다를 수 있어요. 정류장 순서와 시간이 기준입니다.<br>
   · <span style="color:#0d6fb8;font-weight:800">bus</span> 표시는 시내버스 정류장 자리에서 타는 곳이에요.
 </div>
 </div>
@@ -103,6 +115,8 @@ h2{margin:22px 4px 10px;font-size:19px}
 <button class="install" id="installBtn">앱으로 설치하기</button>
 <button class="err" id="errBtn"></button>
 
+<script src="assets/hatch-maps.js"></script>
+<script src="assets/map_helpers.js"></script>
 <script>
 // 정류장: [이름, 시간, 설명, bus표시, 지도 x, 지도 y]  (x·y는 세종 실제 위치 바탕 약도 좌표)
 const S5 = {
@@ -167,6 +181,8 @@ const S6 = {
   ["산학연클러스트 지원센터","--:--","버스정류장 위쪽",0,665,300]]}
 };
 const DATA={"5":S5,"6":S6};
+const COORDS={"도램마을9단지": [36.50977, 127.263215], "도담동 싱싱장터주차장": [36.515443, 127.26031], "해지개4교 앞": [36.5175, 127.252], "남세종종합청소년센터": [36.519359, 127.245367], "가락마을18단지": [36.521021, 127.235065], "가락마을10단지": [36.515, 127.232], "가락마을1단지": [36.504128, 127.233949], "가락마을7단지": [36.504448, 127.239553], "종촌동": [36.502532, 127.247467], "중촌동": [36.502532, 127.247467], "다정프라자 앞": [36.494447, 127.248556], "다정프라자": [36.494447, 127.248556], "새뜸마을7단지": [36.4885, 127.2505], "새뜸마을5단지": [36.482392, 127.251715], "새뜸마을10단지": [36.488989, 127.251389], "첫마을2단지": [36.480831, 127.261956], "첫마을7단지": [36.475944, 127.255756], "연구소": [36.418268, 127.322482], "1연구동": [36.418268, 127.322482], "범지기마을3단지": [36.518882, 127.244512], "충남대병원": [36.5125, 127.262], "산학연클러스트 지원센터": [36.499281, 127.329156], "새나루마을10단지": [36.493977, 127.323781], "수루배마을6단지": [36.493819, 127.317869], "수루배마을2단지": [36.496449, 127.310324], "보건사회연구원": [36.4955, 127.305], "세종지방경찰청": [36.486, 127.298], "새샘마을3단지": [36.482966, 127.29752], "보람초교": [36.47963, 127.293545], "스마트허브빌딩": [36.478445, 127.287502], "펠리체타워": [36.473332, 127.277187], "세종터미널": [36.469409, 127.273917], "반곡고교": [36.496608, 127.316622]};
+let mapHandle=null;
 let car="5", dir="go", sel=-1;
 const $=s=>document.querySelector(s);
 
@@ -186,56 +202,30 @@ function render(){
   $("#summary").innerHTML=`<span class="big">${r.start}</span><span>→ ${stops[stops.length-1][0]}</span><span class="cnt">총 ${stops.length}개 정류장</span>`;
   $("#mapTitle").textContent=r.label+" 노선";
   $("#listTitle").textContent=r.label+" · 정류장 순서";
-  const pts=stops.map(s=>[s[4],s[5]]);
-  const path=smoothPath(pts);
-  // 지도 표시 범위: 라벨이 잘리지 않게 넉넉한 여백 확보
-  const xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]);
-  const vx=Math.max(0,Math.min(...xs)-175), vy=Math.max(0,Math.min(...ys)-95);
-  const vw=Math.min(800,Math.max(...xs)+175)-vx, vh=Math.min(980,Math.max(...ys)+100)-vy;
-  const PAD=14; // 라벨 최소 안쪽 여백
-  // 글자 폭 추정(한글 1자≈글자크기)으로 라벨이 범위 밖으로 나가지 않게 조정
-  const fitLabel=(x,text,size)=>{
-    const w=[...text].reduce((a,c)=>a+(c.charCodeAt(0)>127?size:size*.58),0);
-    if(x-w/2<vx+PAD) return {x:vx+PAD,anchor:"start"};
-    if(x+w/2>vx+vw-PAD) return {x:vx+vw-PAD,anchor:"end"};
-    return {x,anchor:"middle"};
-  };
-  let labels="";
-  stops.forEach((s,i)=>{
-    const dy = (i%2? 44 : -28);
-    const f=fitLabel(s[4],s[0],23);
-    const tx = f.anchor==="middle" ? s[4]+(s[4]>560?-20:s[4]<240?20:0) : f.x;
-    const anchor = f.anchor==="middle" ? (s[4]>560?"end":s[4]<240?"start":"middle") : f.anchor;
-    labels+=`<g class="stopdot${i===sel?" sel":""}" data-i="${i}" tabindex="0" role="button" aria-label="${s[0]} ${s[1]}">
-      <circle cx="${s[4]}" cy="${s[5]}" r="26" fill="transparent"></circle>
-      <circle class="core" cx="${s[4]}" cy="${s[5]}" r="${i===0||i===stops.length-1?13:9}"></circle>
-      <text x="${tx}" y="${s[5]+dy}" text-anchor="${anchor}">${s[0]}</text>
-      ${s[1]!=="--:--"?`<text class="tm" x="${tx}" y="${s[5]+dy+25}" text-anchor="${anchor}">${s[1]}</text>`:""}
-    </g>`;
-  });
-  // 동 이름: 범위 안에 온전히 들어올 때만, 가장자리에서 안쪽으로 당겨 표시
-  const districts=[["고 운 동",120,80],["도 담 동",700,195],["반 곡 동",715,375],["종 촌 · 다 정",175,500],["보 람 동",140,720],["금 강",680,850]];
-  const districtSvg=districts
-    .filter(d=>d[2]>vy+26 && d[2]<vy+vh-12)
-    .map(d=>{const f=fitLabel(d[1],d[0],17);
-      return `<text class="district" x="${f.x}" y="${d[2]}" text-anchor="${f.anchor}"${d[0]==="금 강"?' fill="#5b9bd5"':""}>${d[0]}</text>`;})
-    .join("");
-  $("#map").setAttribute("viewBox",`${vx} ${vy} ${vw} ${vh}`);
-  $("#map").innerHTML=`
-    <ellipse class="park" cx="150" cy="120" rx="150" ry="90"/>
-    <ellipse class="park" cx="690" cy="560" rx="140" ry="120"/>
-    <ellipse class="park" cx="140" cy="820" rx="160" ry="100"/>
-    <path class="river" d="M-20,880 C180,800 330,905 520,855 C650,822 740,860 830,820"/>
-    ${districtSvg}
-    <text x="${vx+vw-28}" y="${vy+34}" text-anchor="end" font-size="20" font-weight="900" fill="#123a7a">북 ↑</text>
-    <path class="route" d="${path}"/>
-    <path class="route2" d="${path}"/>
-    ${labels}`;
-  document.querySelectorAll(".stopdot").forEach(g=>{
-    const pick=()=>select(+g.dataset.i,true);
-    g.addEventListener("click",pick);
-    g.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick();}});
-  });
+  const places=stops.map(st=>{const c=COORDS[st[0]];return {label:st[0],lat:c[0],lng:c[1]};});
+  const lats=places.map(x=>x.lat), lngs=places.map(x=>x.lng);
+  const sorted=[...places].sort((a,b)=>a.lat-b.lat); const mid=sorted[Math.floor(sorted.length/2)]; const center={lat:mid.lat+0.004,lng:places.reduce((a,x)=>a+x.lng,0)/places.length};
+  const line={type:"Feature",geometry:{type:"LineString",coordinates:places.map(x=>[x.lng,x.lat])},properties:{}};
+  const el=$("#map"); el.innerHTML=""; $("#mapFallback").style.display="none"; el.style.display="block";
+  mapHandle=MapHelpers.mountMap(el,{
+    places, baseStyle:"light", center, zoom:12,
+    overlays:[{id:"route",data:{type:"FeatureCollection",features:[line]},layers:[
+      {id:"route-line",type:"line",source:"route",paint:{"line-color":"#123a7a","line-width":7,"line-opacity":0.85}},
+      {id:"route-dash",type:"line",source:"route",paint:{"line-color":"#ffb81e","line-width":2,"line-dasharray":[1.5,2]}}]}],
+    marker:(place,index,selected)=>`<div class="pin${selected?" pin--on":""}">${index+1}</div>`,
+    onSelectPlace:(index)=>{ if(index===null){sel=-1;renderList();showDetail();} else {sel=index;renderList();showDetail();} }
+  },()=>{ el.style.display="none"; $("#mapFallback").style.display="block"; });
+  renderList(); showDetail();
+}
+function showDetail(){
+  const stops=DATA[car][dir].stops, d=$("#detail");
+  if(sel<0){d.style.display="none";return;}
+  const st=stops[sel];
+  d.style.display="block";
+  d.innerHTML=`<b>${sel+1}. ${st[0]}</b> &nbsp;<span style="color:#d67d00;font-weight:900">${st[1]==="--:--"?"정해진 시간 없음":st[1]}</span>${st[3]?' <span class="bus">bus</span>':""}<br>${st[2]||""}`;
+}
+function renderList(){
+  const stops=DATA[car][dir].stops;
   $("#list").innerHTML=stops.map((s,i)=>`
     <article class="item${i===0?" first":""}${i===stops.length-1?" last":""}${i===sel?" sel":""}" data-i="${i}">
       <div class="row"><span class="name">${s[0]}</span>${s[3]?'<span class="bus">bus</span>':""}<span class="time">${s[1]}</span></div>
@@ -245,7 +235,8 @@ function render(){
 }
 function select(i,scrollList){
   sel = (sel===i? -1 : i);
-  render();
+  renderList(); showDetail();
+  if(mapHandle && mapHandle.selectPlace) mapHandle.selectPlace(sel>=0?sel:null);
   if(sel>=0 && scrollList){
     const el=document.querySelector(`.item[data-i="${sel}"]`);
     if(el) el.scrollIntoView({behavior:"smooth",block:"center"});
