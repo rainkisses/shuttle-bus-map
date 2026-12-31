@@ -137,6 +137,7 @@ footer{margin-top:18px;color:var(--mut);font-size:13px;text-align:center;line-he
 
 <section id="panel-shuttle" hidden>
 <div class="note" style="margin-top:14px"><b>셔틀버스 시간대별 정리</b><br>복잡한 셔틀 공지를 아침·오전·점심·오후·저녁·야간으로 나눴어요. 카드를 누르면 정류장과 시간이 펼쳐져요. 출처: 「셔틀버스 운행시간 및 정류장 안내」(26.10.14)</div>
+<div class="note" style="margin-top:10px"><b>어디서 타세요?</b><br><select id="fromStop" style="width:100%;min-height:48px;font-size:16px;margin-top:8px;border-radius:10px;padding:0 10px"></select><div id="fromResults" style="margin-top:10px"></div></div>
 <div id="shuttleGroups"></div>
 <h2>한마음 정류장 위치</h2>
 <p style="color:var(--mut);font-size:13.5px;line-height:1.6;margin:0 4px 10px">사내 주요 정류소 안내 목록입니다. 총 22곳이에요.</p>
@@ -150,7 +151,7 @@ footer{margin-top:18px;color:var(--mut);font-size:13px;text-align:center;line-he
 <div id="searchResults"></div>
 </section>
 
-<footer>출퇴근버스 · 셔틀버스 노선도 · v12 · 2026-12-31<br>출처 공지: 출퇴근 26.10.12 · 셔틀 26.10.14</footer>
+<footer>출퇴근버스 · 셔틀버스 노선도 · v13 · 2026-12-31<br>출처 공지: 출퇴근 26.10.12 · 셔틀 26.10.14</footer>
 </div>
 <button class="install" id="installBtn">앱으로 설치하기</button>
 <button class="err" id="errBtn"></button>
@@ -296,6 +297,33 @@ document.querySelectorAll("[data-sh]").forEach(b=>b.addEventListener("click",()=
   b.setAttribute("aria-expanded",open);
 }));
 document.querySelectorAll("[data-linkcar]").forEach(b=>b.addEventListener("click",()=>setRoute(b.dataset.linkcar,"back",null)));
+
+// 출발 정류장 기준 다음 차
+(function(){
+  const clean=n=>n.replace(/[\[\]]/g,"");
+  const mins=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||"");return m?+m[1]*60+ +m[2]:null;};
+  const freq={};SH_INDEX.forEach(x=>x.item.stops.forEach(st=>{const n=clean(st[0]);freq[n]=(freq[n]||0)+1;}));
+  const names=Object.keys(freq).sort((a,b)=>freq[b]-freq[a]||a.localeCompare(b,"ko"));
+  const sel=$("#fromStop");
+  sel.innerHTML=names.map(n=>`<option>${esc(n)}</option>`).join("");
+  function show(){
+    const name=sel.value,now=new Date(),nowM=now.getHours()*60+now.getMinutes();
+    const rows=[];
+    SH_INDEX.forEach(x=>{x.item.stops.forEach((st,i)=>{
+      if(clean(st[0])!==name)return;
+      const after=x.item.stops.slice(i+1).map(a=>clean(a[0])+(a[1]&&a[1]!=="--:--"?" "+a[1]:"")).join(" → ");
+      rows.push({t:st[1],m:mins(st[1]),from:clean(x.item.stops[0][0])+" "+(x.item.stops[0][1]||""),after,note:st[2]||""});
+    });});
+    rows.sort((a,b)=>(a.m??9999)-(b.m??9999));
+    const next=rows.find(r=>r.m!==null&&r.m>=nowM);
+    $("#fromResults").innerHTML=rows.map(r=>`<div style="padding:9px 11px;border-radius:10px;margin-top:6px;background:${r===next?"#fff3d6":"#f2f6fd"};${r===next?"border:1.5px solid #f5a400;":""}">
+      <b style="font-size:17px">${esc(r.t==="--:--"?"시간 미정":r.t)}</b>${r===next?' <span style="color:#d67d00;font-weight:900">다음 차</span>':""}
+      <span style="color:var(--mut)"> · ${esc(r.from)} 출발차</span>
+      ${r.after?`<div style="margin-top:3px">→ ${esc(r.after)}</div>`:""}
+      ${r.note?`<div style="color:var(--mut);font-size:13px">${esc(r.note)}</div>`:""}</div>`).join("")||"이 정류장을 지나는 셔틀이 없어요.";
+  }
+  sel.addEventListener("change",show);show();
+})();
 $("#hanmaeum").innerHTML=HANMAEUM.map((n,i)=>`<div><i>${i+1}</i>${esc(n)}</div>`).join("");
 
 // 검색
