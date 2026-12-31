@@ -1,5 +1,5 @@
-const CACHE = "shuttle-bus-map-v3";
-const ASSETS = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "assets/hatch-maps.js", "assets/hatch-maps.css", "assets/map_helpers.js", "assets/map-fallback.png"];
+const CACHE = "shuttle-bus-map-v5";
+const ASSETS = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });

@@ -8,11 +8,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="stylesheet" href="assets/hatch-maps.css">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--navy:#123a7a;--navy2:#0b2450;--amber:#f5a400;--ink:#17233b;--mut:#68748c;--line:#dfe6f2;--bg:#eef3fb;--card:#fff}
-html{scroll-behavior:smooth}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;background:linear-gradient(180deg,#dbe8fb 0,#eef3fb 260px);color:var(--ink);word-break:keep-all}
 .wrap{max-width:880px;margin:0 auto;padding:14px 14px 96px}
 header{color:#fff;background:linear-gradient(135deg,var(--navy2),var(--navy) 55%,#1d63c9);border-radius:24px;padding:20px 20px 16px;box-shadow:0 14px 34px rgba(11,36,80,.28);position:relative;overflow:hidden}
@@ -35,11 +33,9 @@ svg{display:block;width:100%;height:auto}
 .stopdot{cursor:pointer}
 .stopdot circle.core{fill:#fff;stroke:var(--navy);stroke-width:3}
 .stopdot.sel circle.core{fill:var(--amber);stroke:#8a5a00}
-.stopdot text{font-size:23px;font-weight:800;fill:var(--ink);paint-order:stroke;stroke:#f4f9ff;stroke-width:6px;stroke-linejoin:round}
+.stopdot text{font-size:26px;font-weight:800;fill:var(--ink);paint-order:stroke;stroke:#f4f9ff;stroke-width:6px;stroke-linejoin:round}
 .stopdot text.tm{font-size:19px;fill:#c77400}
 .route{fill:none;stroke:var(--navy);stroke-width:7;stroke-linecap:round;opacity:.92}
-.route2{fill:none;stroke:#ffb81e;stroke-width:3;stroke-linecap:round;stroke-dasharray:2 14;animation:dash 1.2s linear infinite}
-@keyframes dash{to{stroke-dashoffset:-16}}
 .river{fill:none;stroke:#8fc7ee;stroke-width:26;stroke-linecap:round;opacity:.65}
 .park{fill:#cde8c0;opacity:.8}
 .district{font-size:17px;font-weight:800;fill:#7d94b8;letter-spacing:.12em;paint-order:stroke;stroke:#eef6ea;stroke-width:5px;stroke-linejoin:round}
@@ -60,23 +56,23 @@ h2{margin:22px 4px 10px;font-size:19px}
 .note{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;color:var(--mut);font-size:13.5px;line-height:1.65}
 .install{position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:852px;margin:auto;border:0;border-radius:16px;background:var(--navy);color:#fff;font:inherit;font-weight:800;font-size:16px;padding:16px;box-shadow:0 12px 30px rgba(11,36,80,.4);cursor:pointer;display:none}
 .err{position:fixed;left:14px;bottom:86px;z-index:9;border:0;border-radius:12px;background:#c62828;color:#fff;font:inherit;font-weight:800;padding:11px 14px;display:none;cursor:pointer}
-#map{height:520px!important;width:100%}#map>*{height:100%!important}
 .pin{width:26px;height:26px;border-radius:50%;background:#123a7a;color:#fff;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(11,36,80,.45);cursor:pointer}
-.pin--on{background:#f5a400;color:#3a2600;transform:scale(1.25)}
+.pin--on{background:#f5a400;color:#3a2600}
 .detail{margin:0 14px 14px;background:#fff7e0;border:1px solid #ffe1a1;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.55;display:none}
 .detail b{font-size:16px}
 .attrib{padding:0 16px 12px;font-size:11.5px;color:var(--mut)}
 .attrib a{color:var(--mut)}
 #mapFallback{display:none;width:100%;height:auto}
-@media(max-width:560px){#map{height:440px!important}h1{font-size:24px}.controls{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:560px){h1{font-size:24px}.controls{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-  <span class="badge">SHUTTLE BUS · 세종</span>
+  <span class="badge">셔틀버스 · 세종</span>
   <h1>출퇴근버스 노선도</h1>
-  <p class="sub">호차를 고르고 출근·퇴근을 눌러 보세요.<br>지도 위 핀이나 아래 목록을 누르면 서로 표시돼요. 두 손가락으로 확대할 수 있어요.</p>
+  <p class="sub">호차를 고르고 출근·퇴근을 눌러 보세요.<br>약도 위 정류장이나 아래 목록을 누르면 서로 표시돼요.</p>
 </header>
 
 <div class="controls">
@@ -93,12 +89,10 @@ h2{margin:22px 4px 10px;font-size:19px}
 <div class="summary" id="summary"></div>
 
 <section class="mapcard" aria-label="노선 지도">
-  <div class="maphead"><span id="mapTitle"></span><small>실제 도로지도 · 확대/이동 가능</small></div>
-  <div id="map" role="img" aria-label="버스 노선 도로지도"></div>
-  <img id="mapFallback" src="assets/map-fallback.png" width="800" height="520" alt="세종 출퇴근버스 정류장 위치 지도">
+  <div class="maphead"><span id="mapTitle"></span><small>한국어 약도 · 정류장 순서 기준</small></div>
+  <div id="map" role="img" aria-label="버스 노선 약도"></div>
   <div class="detail" id="detail"></div>
-  <div class="legend"><span><i></i>노선 연결선</span><span>빨간 핀 = 정류장 (누르면 상세)</span><span>핀 위치는 단지·건물 기준이라 실제 승차 지점과 조금 다를 수 있어요</span></div>
-  <div class="attrib"><a href="https://www.facebook.com/maps/attribution_terms" target="_blank" rel="noopener">© OpenStreetMap contributors, Map Data Legal Notices</a></div>
+  <div class="legend"><span><i></i>노선 연결선</span><span>동그라미 = 정류장 (누르면 상세)</span><span>약도라 실제 도로 모양과 다르고, 정류장 순서와 시간이 기준이에요</span></div>
 </section>
 
 <h2 id="listTitle">정류장 순서</h2>
@@ -107,16 +101,14 @@ h2{margin:22px 4px 10px;font-size:19px}
 <div class="note">
   <b>안내</b><br>
   · 회사 공지 「출퇴근 버스 노선 및 시간표」(26.10.12) 캡처를 옮긴 것입니다. 운행이 바뀌면 공지가 우선이에요.<br>
-  · 실제 도로지도 위에 정류장을 표시했어요. 핀은 단지·건물 위치 기준이라 실제 승차 지점과 조금 다를 수 있고, 노선선은 정류장을 이은 선이라 버스가 지나는 도로와 다를 수 있어요. 정류장 순서와 시간이 기준입니다.<br>
-  · <span style="color:#0d6fb8;font-weight:800">bus</span> 표시는 시내버스 정류장 자리에서 타는 곳이에요.
+  · 약도는 실제 도로를 따라 그린 지도가 아니에요. 정류장 순서와 시간을 한눈에 보게 그린 그림이라, 실제 승차 지점은 아래 설명을 확인해 주세요.<br>
+  · <span style="color:#0d6fb8;font-weight:800">버스</span> 표시는 시내버스 정류장 자리에서 타는 곳이에요.
 </div>
 </div>
 
 <button class="install" id="installBtn">앱으로 설치하기</button>
 <button class="err" id="errBtn"></button>
 
-<script src="assets/hatch-maps.js"></script>
-<script src="assets/map_helpers.js"></script>
 <script>
 // 정류장: [이름, 시간, 설명, bus표시, 지도 x, 지도 y]  (x·y는 세종 실제 위치 바탕 약도 좌표)
 const S5 = {
@@ -202,44 +194,64 @@ function render(){
   $("#summary").innerHTML=`<span class="big">${r.start}</span><span>→ ${stops[stops.length-1][0]}</span><span class="cnt">총 ${stops.length}개 정류장</span>`;
   $("#mapTitle").textContent=r.label+" 노선";
   $("#listTitle").textContent=r.label+" · 정류장 순서";
-  const places=stops.map(st=>{const c=COORDS[st[0]];return {label:st[0],lat:c[0],lng:c[1]};});
-  const lats=places.map(x=>x.lat), lngs=places.map(x=>x.lng);
-  const sorted=[...places].sort((a,b)=>a.lat-b.lat); const mid=sorted[Math.floor(sorted.length/2)]; const center={lat:mid.lat+0.004,lng:places.reduce((a,x)=>a+x.lng,0)/places.length};
-  const line={type:"Feature",geometry:{type:"LineString",coordinates:places.map(x=>[x.lng,x.lat])},properties:{}};
-  const el=$("#map"); el.innerHTML=""; $("#mapFallback").style.display="none"; el.style.display="block";
-  mapHandle=MapHelpers.mountMap(el,{
-    places, baseStyle:"light", center, zoom:12,
-    overlays:[{id:"route",data:{type:"FeatureCollection",features:[line]},layers:[
-      {id:"route-line",type:"line",source:"route",paint:{"line-color":"#123a7a","line-width":7,"line-opacity":0.85}},
-      {id:"route-dash",type:"line",source:"route",paint:{"line-color":"#ffb81e","line-width":2,"line-dasharray":[1.5,2]}}]}],
-    marker:(place,index,selected)=>`<div class="pin${selected?" pin--on":""}">${index+1}</div>`,
-    onSelectPlace:(index)=>{ if(index===null){sel=-1;renderList();showDetail();} else {sel=index;renderList();showDetail();} }
-  },()=>{ el.style.display="none"; $("#mapFallback").style.display="block"; });
+  renderSchematic(stops);
   renderList(); showDetail();
+}
+
+const DISTRICTS=[["고운동",150,110],["도담동",655,70],["종촌·다정",150,470],["한솔동",430,855],["보람동",150,700],["반곡동",700,430],["금강",720,820]];
+function fitX(x,anchor,len){ if(anchor==="end") return Math.max(x,len+16); return Math.min(x,784-len); }
+function renderSchematic(stops){
+  const pts=stops.map(st=>[st[4],st[5]]);
+  const xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]);
+  const minX=Math.max(0,Math.min(...xs)-175), maxX=Math.min(800,Math.max(...xs)+175);
+  const minY=Math.max(0,Math.min(...ys)-95), maxY=Math.min(1000,Math.max(...ys)+95);
+  const districts=DISTRICTS.filter(d=>d[1]>minX+40&&d[1]<maxX-40&&d[2]>minY+25&&d[2]<maxY-15)
+    .map(d=>`<text class="district" x="${d[1]}" y="${d[2]}" text-anchor="middle">${d[0]}</text>`).join("");
+  let prevY=-999;
+  const dots=stops.map((st,i)=>{
+    const x=st[4], y=st[5];
+    let right=x<430;
+    if(Math.abs(y-prevY)<58) right=!right;
+    prevY=y;
+    const anchor=right?"start":"end", tx=fitX(right?x+24:x-24,anchor,st[0].length*26);
+    return `<g class="stopdot${i===sel?" sel":""}" data-i="${i}" tabindex="0" role="button" aria-label="${st[0]}">
+      <circle cx="${x}" cy="${y}" r="17" fill="transparent"></circle>
+      <circle class="core" cx="${x}" cy="${y}" r="${i===0||i===stops.length-1?13:10}"></circle>
+      <text x="${tx}" y="${y+9}" text-anchor="${anchor}">${st[0]}</text></g>`;
+  }).join("");
+  $("#map").innerHTML=`<svg viewBox="${minX} ${minY} ${maxX-minX} ${maxY-minY}" role="img" aria-label="정류장 순서 약도">
+    <rect x="${minX}" y="${minY}" width="${maxX-minX}" height="${maxY-minY}" fill="#eef6ea"></rect>
+    <path class="river" d="M${minX+20},${maxY-40} C300,${maxY-120} 560,${maxY-60} ${maxX-10},${maxY-150}"></path>
+    ${districts}
+    <path class="route" d="${smoothPath(pts)}"></path>
+    ${dots}</svg>`;
+  document.querySelectorAll(".stopdot").forEach(el=>{
+    el.addEventListener("click",()=>select(+el.dataset.i,true));
+    el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(+el.dataset.i,true);}});
+  });
 }
 function showDetail(){
   const stops=DATA[car][dir].stops, d=$("#detail");
   if(sel<0){d.style.display="none";return;}
   const st=stops[sel];
   d.style.display="block";
-  d.innerHTML=`<b>${sel+1}. ${st[0]}</b> &nbsp;<span style="color:#d67d00;font-weight:900">${st[1]==="--:--"?"정해진 시간 없음":st[1]}</span>${st[3]?' <span class="bus">bus</span>':""}<br>${st[2]||""}`;
+  d.innerHTML=`<b>${sel+1}. ${st[0]}</b> &nbsp;<span style="color:#d67d00;font-weight:900">${st[1]==="--:--"?"정해진 시간 없음":st[1]}</span>${st[3]?' <span class="bus">버스</span>':""}<br>${st[2]||""}`;
 }
 function renderList(){
   const stops=DATA[car][dir].stops;
   $("#list").innerHTML=stops.map((s,i)=>`
     <article class="item${i===0?" first":""}${i===stops.length-1?" last":""}${i===sel?" sel":""}" data-i="${i}">
-      <div class="row"><span class="name">${s[0]}</span>${s[3]?'<span class="bus">bus</span>':""}<span class="time">${s[1]}</span></div>
+      <div class="row"><span class="name">${s[0]}</span>${s[3]?'<span class="bus">버스</span>':""}<span class="time">${s[1]}</span></div>
       ${s[2]?`<div class="desc">${s[2]}</div>`:""}
     </article>`).join("");
   document.querySelectorAll(".item").forEach(el=>el.addEventListener("click",()=>select(+el.dataset.i,false)));
 }
 function select(i,scrollList){
   sel = (sel===i? -1 : i);
-  renderList(); showDetail();
-  if(mapHandle && mapHandle.selectPlace) mapHandle.selectPlace(sel>=0?sel:null);
+  renderSchematic(DATA[car][dir].stops); renderList(); showDetail();
   if(sel>=0 && scrollList){
     const el=document.querySelector(`.item[data-i="${sel}"]`);
-    if(el) el.scrollIntoView({behavior:"smooth",block:"center"});
+    if(el) el.scrollIntoView({block:"center"});
   }
 }
 $("#carSeg").addEventListener("click",e=>{
