@@ -27,18 +27,18 @@ h1{margin:10px 0 4px;font-size:28px;letter-spacing:-.02em}
 .summary .big{font-size:17px}
 .summary .cnt{margin-left:auto;color:#9a6200}
 .mapcard{margin-top:12px;background:linear-gradient(180deg,#f4f9ff,#e8f2e4);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 10px 28px rgba(18,58,122,.12)}
-.maphead{display:flex;justify-content:space-between;align-items:center;padding:12px 16px 4px;font-weight:800}
+.maphead{display:flex;flex-direction:column;gap:2px;padding:12px 16px 4px;font-weight:800}
 .maphead small{color:var(--mut);font-weight:600}
 svg{display:block;width:100%;height:auto}
 .stopdot{cursor:pointer}
 .stopdot circle.core{fill:#fff;stroke:var(--navy);stroke-width:3}
 .stopdot.sel circle.core{fill:var(--amber);stroke:#8a5a00}
-.stopdot text{font-size:26px;font-weight:800;fill:var(--ink);paint-order:stroke;stroke:#f4f9ff;stroke-width:6px;stroke-linejoin:round}
-.stopdot text.tm{font-size:19px;fill:#c77400}
+.stopdot text{font-size:23px;font-weight:800;fill:var(--ink);paint-order:stroke;stroke:#f4f9ff;stroke-width:6px;stroke-linejoin:round}
+.stopdot text.tm{font-size:17px;fill:#c77400}
 .route{fill:none;stroke:var(--navy);stroke-width:7;stroke-linecap:round;opacity:.92}
 .river{fill:none;stroke:#8fc7ee;stroke-width:26;stroke-linecap:round;opacity:.65}
 .park{fill:#cde8c0;opacity:.8}
-.district{font-size:17px;font-weight:800;fill:#7d94b8;letter-spacing:.12em;paint-order:stroke;stroke:#eef6ea;stroke-width:5px;stroke-linejoin:round}
+.district{font-size:20px;font-weight:800;fill:#7d94b8;letter-spacing:.12em;paint-order:stroke;stroke:#eef6ea;stroke-width:5px;stroke-linejoin:round}
 .legend{display:flex;gap:14px;flex-wrap:wrap;padding:4px 16px 14px;color:var(--mut);font-size:12.5px}
 .legend i{display:inline-block;width:22px;height:5px;border-radius:3px;background:var(--navy);vertical-align:middle;margin-right:5px}
 h2{margin:22px 4px 10px;font-size:19px}
@@ -56,22 +56,6 @@ h2{margin:22px 4px 10px;font-size:19px}
 .note{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;color:var(--mut);font-size:13.5px;line-height:1.65}
 .install{position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:852px;margin:auto;border:0;border-radius:16px;background:var(--navy);color:#fff;font:inherit;font-weight:800;font-size:16px;padding:16px;box-shadow:0 12px 30px rgba(11,36,80,.4);cursor:pointer;display:none}
 .err{position:fixed;left:14px;bottom:86px;z-index:9;border:0;border-radius:12px;background:#c62828;color:#fff;font:inherit;font-weight:800;padding:11px 14px;display:none;cursor:pointer}
-.pin{width:26px;height:26px;border-radius:50%;background:#123a7a;color:#fff;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(11,36,80,.45);cursor:pointer}
-.pin--on{background:#f5a400;color:#3a2600}
-.detail{margin:0 14px 14px;background:#fff7e0;border:1px solid #ffe1a1;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.55;display:none}
-.detail b{font-size:16px}
-.attrib{padding:0 16px 12px;font-size:11.5px;color:var(--mut)}
-.attrib a{color:var(--mut)}
-.naverbar{padding:0 14px 14px}
-.naverbar .t{font-weight:800;font-size:14px;margin:2px 2px 8px}
-.naverbtns{display:flex;flex-wrap:wrap;gap:8px}
-.naverbtns a,.placebtn{display:inline-flex;align-items:center;gap:6px;background:#03c75a;color:#fff;text-decoration:none;font-weight:800;font-size:13.5px;padding:11px 13px;border-radius:12px;min-height:44px}
-.naverbtns a:active,.placebtn:active{filter:brightness(.92)}
-.placebtn{margin-top:10px}
-#naverMap{width:100%;height:520px;display:none}
-.pinnum{width:28px;height:28px;border-radius:50%;background:#123a7a;color:#fff;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(11,36,80,.45)}
-.pinnum.on{background:#f5a400;color:#3a2600}
-#mapFallback{display:none;width:100%;height:auto}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media(max-width:560px){h1{font-size:24px}.controls{grid-template-columns:1fr}}
 </style>
@@ -81,7 +65,7 @@ h2{margin:22px 4px 10px;font-size:19px}
 <header>
   <span class="badge">셔틀버스 · 세종</span>
   <h1>출퇴근버스 노선도</h1>
-  <p class="sub">호차를 고르고 출근·퇴근을 눌러 보세요.<br>지도 위 정류장이나 아래 목록을 누르면 서로 표시돼요.<br>네이버지도 버튼을 누르면 실제 도로 경로가 열려요.</p>
+  <p class="sub">호차를 고르고 출근·퇴근을 눌러 보세요.<br>지도 위 정류장이나 아래 목록을 누르면 서로 표시돼요.</p>
 </header>
 
 <div class="controls">
@@ -98,11 +82,10 @@ h2{margin:22px 4px 10px;font-size:19px}
 <div class="summary" id="summary"></div>
 
 <section class="mapcard" aria-label="노선 지도">
-  <div class="maphead"><span id="mapTitle"></span><small>한국어 지도 · 정류장 순서 기준</small></div>
-  <div id="map" role="img" aria-label="버스 노선 지도"></div><div id="naverMap" aria-label="네이버지도 노선"></div>
-  <div class="naverbar"><div class="t">네이버지도에서 실제 도로 경로 보기</div><div class="naverbtns" id="naverBtns"></div></div>
+  <div class="maphead"><span id="mapTitle"></span><small>한국어 약도 · 정류장 순서 기준</small></div>
+  <div id="map" role="img" aria-label="버스 노선 약도"></div>
   <div class="detail" id="detail"></div>
-  <div class="legend"><span><i></i>노선 연결선</span><span>동그라미 = 정류장 (누르면 상세)</span><span>경로선은 도로를 따라 그린 참고선이고, 정류장 순서와 시간이 기준이에요</span></div>
+  <div class="legend"><span><i></i>노선 연결선</span><span>동그라미 = 정류장 (누르면 상세)</span><span>약도라 실제 도로 모양과 다르고, 정류장 순서와 시간이 기준이에요</span></div>
 </section>
 
 <h2 id="listTitle">정류장 순서</h2>
@@ -111,8 +94,7 @@ h2{margin:22px 4px 10px;font-size:19px}
 <div class="note">
   <b>안내</b><br>
   · 회사 공지 「출퇴근 버스 노선 및 시간표」(26.10.12) 캡처를 옮긴 것입니다. 운행이 바뀌면 공지가 우선이에요.<br>
-  · 앱 안 지도는 정류장 위치를 바탕으로 그린 정적 지도예요. 실제 도로 경로는 위 네이버지도 버튼으로 확인해 주세요. 핀은 단지·건물 기준이라 실제 승차 지점과 조금 다를 수 있어요.<br>
-  · 경로선 자료: © OpenStreetMap contributors (OSRM 경로 탐색)<br>
+  · 지도는 동네 위치를 바탕으로 그린 약도예요. 실제 도로 모양과 다를 수 있고, 정류장 순서와 시간이 기준이에요.<br>
   · <span style="color:#0d6fb8;font-weight:800">버스</span> 표시는 시내버스 정류장 자리에서 타는 곳이에요.
 </div>
 </div>
@@ -184,79 +166,6 @@ const S6 = {
   ["산학연클러스트 지원센터","--:--","버스정류장 위쪽",0,665,300]]}
 };
 const DATA={"5":S5,"6":S6};
-const COORDS={"도램마을9단지": [36.50977, 127.263215], "도담동 싱싱장터주차장": [36.515443, 127.26031], "해지개4교 앞": [36.5175, 127.252], "남세종종합청소년센터": [36.519359, 127.245367], "가락마을18단지": [36.521021, 127.235065], "가락마을10단지": [36.515, 127.232], "가락마을1단지": [36.504128, 127.233949], "가락마을7단지": [36.504448, 127.239553], "종촌동": [36.502532, 127.247467], "중촌동": [36.502532, 127.247467], "다정프라자 앞": [36.494447, 127.248556], "다정프라자": [36.494447, 127.248556], "새뜸마을7단지": [36.4885, 127.2505], "새뜸마을5단지": [36.482392, 127.251715], "새뜸마을10단지": [36.488989, 127.251389], "첫마을2단지": [36.480831, 127.261956], "첫마을7단지": [36.475944, 127.255756], "연구소": [36.418268, 127.322482], "1연구동": [36.418268, 127.322482], "범지기마을3단지": [36.518882, 127.244512], "충남대병원": [36.5125, 127.262], "산학연클러스트 지원센터": [36.499281, 127.329156], "새나루마을10단지": [36.493977, 127.323781], "수루배마을6단지": [36.493819, 127.317869], "수루배마을2단지": [36.496449, 127.310324], "보건사회연구원": [36.4955, 127.305], "세종지방경찰청": [36.486, 127.298], "새샘마을3단지": [36.482966, 127.29752], "보람초교": [36.47963, 127.293545], "스마트허브빌딩": [36.478445, 127.287502], "펠리체타워": [36.473332, 127.277187], "세종터미널": [36.469409, 127.273917], "반곡고교": [36.496608, 127.316622]};
-
-// 네이버 클라우드 플랫폼 Maps에서 발급한 Client ID를 넣으면 앱 안에 네이버지도가 켜집니다.
-// 발급 시 Dynamic Map 선택 + Web 서비스 URL에 https://rainkisses.github.io 등록 필요.
-const NAVER_MAP_KEY_ID = "";
-const routeGeo = {};   // "car-dir" -> [[lat,lng],...] 도로 형상
-let renderToken = 0;
-let naverMapObj = null, naverOverlays = [];
-
-function stopCoord(st){ return COORDS[st[0]] || null; }
-function merc(lat,lng){
-  const R=6378137, la=lat*Math.PI/180;
-  return [R*lng*Math.PI/180, R*Math.log(Math.tan(Math.PI/4+la/2))];
-}
-function isAndroid(){ return /Android/i.test(navigator.userAgent); }
-function nmapUrl(action, params){
-  const q = new URLSearchParams(params);
-  q.set("appname", location.href);
-  const qs = q.toString();
-  if(isAndroid()){
-    const fb = encodeURIComponent("https://map.naver.com/");
-    return `intent://${action}?${qs}#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;S.browser_fallback_url=${fb};end`;
-  }
-  return `nmap://${action}?${qs}`;
-}
-function naverPlaceUrl(st){
-  const c = stopCoord(st); if(!c) return "#";
-  return nmapUrl("place", {lat:c[0], lng:c[1], name:st[0]});
-}
-function naverRouteUrl(stops, from, to){
-  const a=stopCoord(stops[from]), b=stopCoord(stops[to]);
-  const params={slat:a[0],slng:a[1],sname:stops[from][0],dlat:b[0],dlng:b[1],dname:stops[to][0]};
-  let v=1;
-  for(let i=from+1;i<to && v<=5;i++,v++){
-    const c=stopCoord(stops[i]);
-    params["v"+v+"lat"]=c[0]; params["v"+v+"lng"]=c[1]; params["v"+v+"name"]=stops[i][0];
-  }
-  return nmapUrl("route/car", params);
-}
-function renderNaverButtons(stops){
-  const chunks=[];
-  for(let from=0; from<stops.length-1; from+=6){
-    const to=Math.min(from+6, stops.length-1);
-    chunks.push(`<a href="${naverRouteUrl(stops,from,to)}">네이버지도 ${chunks.length+1}구간 · ${from+1}~${to+1}번</a>`);
-    if(to===stops.length-1) break;
-  }
-  $("#naverBtns").innerHTML = chunks.join("");
-}
-async function fetchRoadGeometry(stops, key){
-  if(routeGeo[key]) return routeGeo[key];
-  const pts = stops.map(stopCoord).filter(Boolean);
-  if(pts.length<2) return null;
-  try{
-    const cached = localStorage.getItem("roadgeo-"+key);
-    if(cached){ routeGeo[key]=JSON.parse(cached); return routeGeo[key]; }
-  }catch(e){}
-  try{
-    const coords = pts.map(c=>c[1]+","+c[0]).join(";");
-    const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${coords}?overview=full&geometries=geojson`);
-    if(!res.ok) return null;
-    const data = await res.json();
-    const line = data && data.routes && data.routes[0] && data.routes[0].geometry && data.routes[0].geometry.coordinates;
-    if(!line || line.length<2) return null;
-    // 점 솎아내기 (최대 약 600점)
-    const step = Math.max(1, Math.floor(line.length/600));
-    const slim = line.filter((_,i)=>i%step===0 || i===line.length-1).map(c=>[c[1],c[0]]);
-    routeGeo[key]=slim;
-    try{ localStorage.setItem("roadgeo-"+key, JSON.stringify(slim)); }catch(e){}
-    return slim;
-  }catch(e){ return null; }
-}
-
-let mapHandle=null;
 let car="5", dir="go", sel=-1;
 const $=s=>document.querySelector(s);
 
@@ -277,132 +186,57 @@ function render(){
   $("#mapTitle").textContent=r.label+" 노선";
   $("#listTitle").textContent=r.label+" · 정류장 순서";
   renderMap(stops);
-  renderNaverButtons(stops);
   renderList(); showDetail();
 }
 
-const DISTRICTS=[["고운동",36.524,127.230],["도담동",36.513,127.266],["종촌동",36.503,127.240],["다정동",36.494,127.242],["한솔동",36.484,127.266],["보람동",36.480,127.285],["반곡동",36.497,127.324],["금강",36.468,127.300]];
-const RIVER=[[36.472,127.235],[36.468,127.265],[36.464,127.295],[36.458,127.325],[36.445,127.340]];
-
-function projectAll(stops, geo){
-  const stopPts = stops.map(st=>merc(...stopCoord(st)));
-  const geoPts = (geo||[]).map(c=>merc(c[0],c[1]));
-  // 세종 구간을 크게 보기 위해 대전 연구소(남쪽 끝)는 범위 계산에서 제외
-  const focus = stops.map((st,i)=>stopCoord(st)[0]>36.44?stopPts[i]:null).filter(Boolean)
-    .concat((geo||[]).filter(c=>c[0]>36.44).map(c=>merc(c[0],c[1])));
-  const all = focus.length>2 ? focus : stopPts.concat(geoPts);
-  let minX=Math.min(...all.map(p=>p[0])), maxX=Math.max(...all.map(p=>p[0]));
-  let minY=Math.min(...all.map(p=>p[1])), maxY=Math.max(...all.map(p=>p[1]));
-  const padX=(maxX-minX)*0.22+300, padY=(maxY-minY)*0.06+300;
-  minX-=padX; maxX+=padX; minY-=padY; maxY+=padY;
-  const W=800, H=Math.round(Math.min(1050, Math.max(560, W*(maxY-minY)/(maxX-minX))));
-  const proj=p=>[ (p[0]-minX)/(maxX-minX)*W, H-(p[1]-minY)/(maxY-minY)*H ];
-  return {W,H,proj,stopPts:stopPts.map(proj),geoPts:geoPts.map(proj)};
-}
-function renderGeoSvg(stops, geo){
-  const {W,H,proj,stopPts,geoPts}=projectAll(stops,geo);
-  const districts=DISTRICTS.map(d=>{
-    const [x,y]=proj(merc(d[1],d[2]));
-    if(x<30||x>W-30||y<24||y>H-14) return "";
-    return `<text class="district" x="${x.toFixed(0)}" y="${y.toFixed(0)}" text-anchor="middle">${d[0]}</text>`;
-  }).join("");
-  const riverPts=RIVER.map(c=>proj(merc(c[0],c[1])));
-  const river=`<path class="river" d="M${riverPts.map(p=>p.map(n=>n.toFixed(0)).join(",")).join(" L")}"></path>`;
-  const linePts = geoPts.length>1 ? geoPts : stopPts;
-  const route=`<path class="route" d="M${linePts.map(p=>p.map(n=>n.toFixed(1)).join(",")).join(" L")}"></path>`;
-  let prevY=-999, prevLabelY=-999, flip=false;
+const DISTRICTS=[["고운동",118,112],["도담동",716,212],["종촌·다정",128,472],["보람동",104,796],["반곡동",702,432],["한솔동",706,648],["금강",702,862]];
+function textW(t,size){return [...t].reduce((a,c)=>a+(c===" "?size*.45:size),0);}
+function renderMap(stops){
+  const W=800,H=1000;
+  const districts=DISTRICTS.map(d=>`<text class="district" x="${d[1]}" y="${d[2]}" text-anchor="middle">${d[0]}</text>`).join("");
+  const pts=stops.map(st=>[st[4],st[5]]);
+  const route=smoothPath(pts);
+  let prevY=-999,flip=false;
   const dots=stops.map((st,i)=>{
-    let [x,y]=stopPts[i];
-    const far = y>H-30 || y<30 || x<30 || x>W-30;
-    x=Math.min(W-34,Math.max(34,x)); y=Math.min(H-34,Math.max(34,y));
-    let right=x<W*0.55;
-    if(Math.abs(y-prevY)<54){ flip=!flip; right=flip; } else flip=right;
+    const x=st[4],y=st[5];
+    let right=x<430;
+    if(Math.abs(y-prevY)<58){flip=!flip;right=flip;}else flip=right;
     prevY=y;
     const anchor=right?"start":"end";
-    const ly = Math.abs(y-prevLabelY)<46 ? y+(i%2?34:-26) : y;
-    prevLabelY=ly;
+    const w=Math.max(textW(st[0],23),textW(st[1],17));
     let tx=right?x+22:x-22;
-    const est=st[0].length*25;
-    if(right) tx=Math.min(tx, W-est-8); else tx=Math.max(tx, est+8);
+    if(right)tx=Math.min(tx,W-w-10);else tx=Math.max(tx,w+10);
+    const DY={"도램마을9단지":-16,"도담동 싱싱장터주차장":20,"해지개4교 앞":-18,"남세종종합청소년센터":22,"가락마을18단지":-16,"가락마을10단지":14,"새뜸마을7단지":-16,"새뜸마을5단지":18,"첫마을2단지":-14,"첫마을7단지":16};
+    const ly=Math.min(H-42,Math.max(34,y+(DY[st[0]]||0)));
     return `<g class="stopdot${i===sel?" sel":""}" data-i="${i}" tabindex="0" role="button" aria-label="${st[0]}">
-      <circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="19" fill="transparent"></circle>
-      <circle class="core" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${i===0||i===stops.length-1?14:11}"></circle>
-      <text x="${x.toFixed(0)}" y="${(y+6).toFixed(0)}" text-anchor="middle" style="font-size:16px;stroke:none;fill:${i===sel?"#3a2600":"#123a7a"}">${i+1}</text>
-      <text x="${tx.toFixed(0)}" y="${(ly+9).toFixed(0)}" text-anchor="${anchor}">${far?st[0]+" 방향":st[0]}</text></g>`;
+      <circle cx="${x}" cy="${y}" r="22" fill="transparent"></circle>
+      <circle class="core" cx="${x}" cy="${y}" r="${i===0||i===stops.length-1?14:11}"></circle>
+      <text x="${x}" y="${y+6}" text-anchor="middle" style="font-size:15px;stroke:none;fill:${i===sel?"#3a2600":"#123a7a"}">${i+1}</text>
+      <text x="${tx.toFixed(0)}" y="${ly+2}" text-anchor="${anchor}">${st[0]}</text>
+      <text class="tm" x="${tx.toFixed(0)}" y="${ly+28}" text-anchor="${anchor}">${st[1]==="--:--"?"":st[1]}</text></g>`;
   }).join("");
-  $("#map").style.display="block";
-  $("#naverMap").style.display="none";
-  $("#map").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="정류장 순서 지도">
+  $("#map").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="정류장 순서 약도">
     <rect x="0" y="0" width="${W}" height="${H}" fill="#eef6ea"></rect>
-    ${river}${districts}${route}${dots}</svg>`;
+    <ellipse class="park" cx="150" cy="250" rx="130" ry="90"></ellipse>
+    <ellipse class="park" cx="665" cy="590" rx="120" ry="105"></ellipse>
+    <ellipse class="park" cx="180" cy="880" rx="150" ry="80"></ellipse>
+    <path class="river" d="M-10,842 C170,812 330,872 520,842 C650,822 740,848 810,830"></path>
+    ${districts}
+    <g><circle cx="58" cy="58" r="30" fill="#ffffff" opacity=".88"></circle><path d="M58,36 L68,66 L58,58 L48,66 Z" fill="#123a7a"></path><text x="58" y="104" text-anchor="middle" style="font-size:19px;font-weight:800;fill:#68748c">북</text></g>
+    <path d="${route}" fill="none" stroke="#f5a400" stroke-width="12" stroke-linecap="round" opacity=".32"></path>
+    <path class="route" d="${route}"></path>
+    ${dots}</svg>`;
   document.querySelectorAll(".stopdot").forEach(el=>{
     el.addEventListener("click",()=>select(+el.dataset.i,true));
     el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();select(+el.dataset.i,true);}});
   });
-}
-function loadNaverSdk(){
-  return new Promise((resolve,reject)=>{
-    if(window.naver && naver.maps) return resolve();
-    const sc=document.createElement("script");
-    sc.src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId="+encodeURIComponent(NAVER_MAP_KEY_ID);
-    sc.onload=()=>resolve(); sc.onerror=reject;
-    document.head.appendChild(sc);
-  });
-}
-async function renderNaverMap(stops, geo){
-  await loadNaverSdk();
-  $("#map").style.display="none";
-  const el=$("#naverMap"); el.style.display="block";
-  const bounds=new naver.maps.LatLngBounds();
-  stops.forEach(st=>{const c=stopCoord(st); bounds.extend(new naver.maps.LatLng(c[0],c[1]));});
-  if(!naverMapObj){
-    naverMapObj=new naver.maps.Map(el,{
-      center:bounds.getCenter(), zoom:12,
-      draggable:false, pinchZoom:false, scrollWheel:false,
-      keyboardShortcuts:false, disableDoubleClickZoom:true,
-      zoomControl:false, mapDataControl:false, scaleControl:false
-    });
-  }
-  naverOverlays.forEach(o=>o.setMap(null)); naverOverlays=[];
-  const path=(geo&&geo.length>1?geo:stops.map(stopCoord)).map(c=>new naver.maps.LatLng(c[0],c[1]));
-  naverOverlays.push(new naver.maps.Polyline({
-    map:naverMapObj, path, strokeColor:"#123a7a", strokeWeight:5, strokeOpacity:0.92
-  }));
-  stops.forEach((st,i)=>{
-    const c=stopCoord(st);
-    const m=new naver.maps.Marker({
-      map:naverMapObj, position:new naver.maps.LatLng(c[0],c[1]), title:st[0],
-      icon:{content:`<div class="pinnum${i===sel?" on":""}">${i+1}</div>`, anchor:new naver.maps.Point(14,14)}
-    });
-    naver.maps.Event.addListener(m,"click",()=>select(i,true));
-    naverOverlays.push(m);
-  });
-  naverMapObj.fitBounds(bounds,{top:36,right:36,bottom:36,left:36});
-}
-async function renderMap(stops){
-  const token=++renderToken;
-  const key=car+"-"+dir;
-  const geo=routeGeo[key]||null;
-  if(NAVER_MAP_KEY_ID){
-    try{ await renderNaverMap(stops,geo); }
-    catch(e){ renderGeoSvg(stops,geo); }
-  }else{
-    renderGeoSvg(stops,geo);
-  }
-  if(!geo){
-    const fetched=await fetchRoadGeometry(stops,key);
-    if(fetched && token===renderToken){
-      if(NAVER_MAP_KEY_ID){ try{ await renderNaverMap(stops,fetched); return; }catch(e){} }
-      renderGeoSvg(stops,fetched);
-    }
-  }
 }
 function showDetail(){
   const stops=DATA[car][dir].stops, d=$("#detail");
   if(sel<0){d.style.display="none";return;}
   const st=stops[sel];
   d.style.display="block";
-  d.innerHTML=`<b>${sel+1}. ${st[0]}</b> &nbsp;<span style="color:#d67d00;font-weight:900">${st[1]==="--:--"?"정해진 시간 없음":st[1]}</span>${st[3]?' <span class="bus">버스</span>':""}<br>${st[2]||""}<br><a class="placebtn" href="${naverPlaceUrl(st)}">네이버지도에서 이 정류장 보기</a>`;
+  d.innerHTML=`<b>${sel+1}. ${st[0]}</b> &nbsp;<span style="color:#d67d00;font-weight:900">${st[1]==="--:--"?"정해진 시간 없음":st[1]}</span>${st[3]?' <span class="bus">버스</span>':""}<br>${st[2]||""}`;
 }
 function renderList(){
   const stops=DATA[car][dir].stops;
