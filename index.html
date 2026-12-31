@@ -41,7 +41,7 @@ svg{display:block;width:100%;height:auto}
 @keyframes dash{to{stroke-dashoffset:-16}}
 .river{fill:none;stroke:#8fc7ee;stroke-width:26;stroke-linecap:round;opacity:.65}
 .park{fill:#cde8c0;opacity:.8}
-.district{font-size:17px;font-weight:800;fill:#7d94b8;letter-spacing:.2em}
+.district{font-size:17px;font-weight:800;fill:#7d94b8;letter-spacing:.12em;paint-order:stroke;stroke:#eef6ea;stroke-width:5px;stroke-linejoin:round}
 .legend{display:flex;gap:14px;flex-wrap:wrap;padding:4px 16px 14px;color:var(--mut);font-size:12.5px}
 .legend i{display:inline-block;width:22px;height:5px;border-radius:3px;background:var(--navy);vertical-align:middle;margin-right:5px}
 h2{margin:22px 4px 10px;font-size:19px}
@@ -188,34 +188,46 @@ function render(){
   $("#listTitle").textContent=r.label+" · 정류장 순서";
   const pts=stops.map(s=>[s[4],s[5]]);
   const path=smoothPath(pts);
+  // 지도 표시 범위: 라벨이 잘리지 않게 넉넉한 여백 확보
+  const xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]);
+  const vx=Math.max(0,Math.min(...xs)-175), vy=Math.max(0,Math.min(...ys)-95);
+  const vw=Math.min(800,Math.max(...xs)+175)-vx, vh=Math.min(980,Math.max(...ys)+100)-vy;
+  const PAD=14; // 라벨 최소 안쪽 여백
+  // 글자 폭 추정(한글 1자≈글자크기)으로 라벨이 범위 밖으로 나가지 않게 조정
+  const fitLabel=(x,text,size)=>{
+    const w=[...text].reduce((a,c)=>a+(c.charCodeAt(0)>127?size:size*.58),0);
+    if(x-w/2<vx+PAD) return {x:vx+PAD,anchor:"start"};
+    if(x+w/2>vx+vw-PAD) return {x:vx+vw-PAD,anchor:"end"};
+    return {x,anchor:"middle"};
+  };
   let labels="";
   stops.forEach((s,i)=>{
-    const anchor = s[4]>560 ? "end" : (s[4]<240 ? "start" : "middle");
-    const dx = anchor==="end" ? -20 : anchor==="start" ? 20 : 0;
     const dy = (i%2? 44 : -28);
+    const f=fitLabel(s[4],s[0],23);
+    const tx = f.anchor==="middle" ? s[4]+(s[4]>560?-20:s[4]<240?20:0) : f.x;
+    const anchor = f.anchor==="middle" ? (s[4]>560?"end":s[4]<240?"start":"middle") : f.anchor;
     labels+=`<g class="stopdot${i===sel?" sel":""}" data-i="${i}" tabindex="0" role="button" aria-label="${s[0]} ${s[1]}">
       <circle cx="${s[4]}" cy="${s[5]}" r="26" fill="transparent"></circle>
       <circle class="core" cx="${s[4]}" cy="${s[5]}" r="${i===0||i===stops.length-1?13:9}"></circle>
-      <text x="${s[4]+dx}" y="${s[5]+dy}" text-anchor="${anchor}">${s[0]}</text>
-      ${s[1]!=="--:--"?`<text class="tm" x="${s[4]+dx}" y="${s[5]+dy+25}" text-anchor="${anchor}">${s[1]}</text>`:""}
+      <text x="${tx}" y="${s[5]+dy}" text-anchor="${anchor}">${s[0]}</text>
+      ${s[1]!=="--:--"?`<text class="tm" x="${tx}" y="${s[5]+dy+25}" text-anchor="${anchor}">${s[1]}</text>`:""}
     </g>`;
   });
-  const xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]);
-  const vx=Math.max(0,Math.min(...xs)-150), vy=Math.max(0,Math.min(...ys)-80);
-  const vw=Math.min(800,Math.max(...xs)+150)-vx, vh=Math.min(980,Math.max(...ys)+90)-vy;
+  // 동 이름: 범위 안에 온전히 들어올 때만, 가장자리에서 안쪽으로 당겨 표시
+  const districts=[["고 운 동",120,80],["도 담 동",700,195],["반 곡 동",715,375],["종 촌 · 다 정",175,500],["보 람 동",140,720],["금 강",680,850]];
+  const districtSvg=districts
+    .filter(d=>d[2]>vy+26 && d[2]<vy+vh-12)
+    .map(d=>{const f=fitLabel(d[1],d[0],17);
+      return `<text class="district" x="${f.x}" y="${d[2]}" text-anchor="${f.anchor}"${d[0]==="금 강"?' fill="#5b9bd5"':""}>${d[0]}</text>`;})
+    .join("");
   $("#map").setAttribute("viewBox",`${vx} ${vy} ${vw} ${vh}`);
   $("#map").innerHTML=`
     <ellipse class="park" cx="150" cy="120" rx="150" ry="90"/>
     <ellipse class="park" cx="690" cy="560" rx="140" ry="120"/>
     <ellipse class="park" cx="140" cy="820" rx="160" ry="100"/>
     <path class="river" d="M-20,880 C180,800 330,905 520,855 C650,822 740,860 830,820"/>
-    <text class="district" x="70" y="70">고 운 동</text>
-    <text class="district" x="585" y="70">도 담 동</text>
-    <text class="district" x="620" y="250">반 곡 동</text>
-    <text class="district" x="120" y="500">종 촌 · 다 정</text>
-    <text class="district" x="95" y="720">보 람 동</text>
-    <text class="district" x="600" y="800" fill="#5b9bd5">금 강</text>
-    <text x="748" y="52" font-size="20" font-weight="900" fill="#123a7a">북 ↑</text>
+    ${districtSvg}
+    <text x="${vx+vw-28}" y="${vy+34}" text-anchor="end" font-size="20" font-weight="900" fill="#123a7a">북 ↑</text>
     <path class="route" d="${path}"/>
     <path class="route2" d="${path}"/>
     ${labels}`;
