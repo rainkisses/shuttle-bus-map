@@ -148,7 +148,7 @@ footer{margin-top:18px;color:var(--mut);font-size:13px;text-align:center;line-he
 </section>
 
 
-<footer>출퇴근버스 · 셔틀버스 노선도 · v31 · 2027-01-01<br>출처 공지: 출퇴근 26.10.12 · 셔틀 26.10.14</footer>
+<footer>출퇴근버스 · 셔틀버스 노선도 · v32 · 2027-01-01<br>출처 공지: 출퇴근 26.10.12 · 셔틀 26.10.14</footer>
 </div>
 <button class="install" id="installBtn">앱으로 설치하기</button>
 <button class="err" id="errBtn"></button>
@@ -217,12 +217,12 @@ function renderMap(stops){
     let tx=right?x+22:x-22;
     tx=right?Math.min(tx,W-w-10):Math.max(tx,w+10);
     if(sonae)tx=Math.min(W-w/2-8,Math.max(w/2+8,x));
-    const DY={"도램마을9단지":-16,"도담동 싱싱장터주차장":20,"해지개4교 앞":-18,"남세종종합청소년센터":22,"가락마을18단지":-16,"가락마을10단지":14,"새뜸마을7단지":-16,"새뜸마을5단지":18,"첫마을2단지":-14,"첫마을7단지":16};
+    const DY={"도램마을9단지":-16,"도담동 싱싱장터주차장":20,"해지개4교 앞":-18,"남세종종합청소년센터":22,"가락마을18단지":-16,"가락마을10단지":14,"새뜸마을7단지":-16,"새뜸마을5단지":18,"첫마을2단지":-14,"첫마을7단지":16,"만년초원아파트":34,"만년무궁화아파트":-24,"보훈청 앞":36,"누리아파트":38,"월평동이마트":-20,"보람아파트":30,"송촌동 동춘당공원":-22};
     let ly=Math.min(H-42,Math.max(34,y+(DY[st[0]]||0)));
     if(sonae)ly=(i%2===0)?y+40:Math.max(34,y-34);
     // 라벨 겹침 방지: 이전 라벨 상자와 겹치면 아래/위로 밀어냄
     const bx1=anchor==="start"?tx:(anchor==="middle"?tx-w/2:tx-w),bx2=anchor==="start"?tx+w:(anchor==="middle"?tx+w/2:tx);
-    for(let guard=0;guard<8;guard++){
+    for(let guard=0;guard<2;guard++){
       const hit=placed.some(b=>bx1<b[2]&&bx2>b[0]&&ly-20<b[3]&&ly+30>b[1]);
       if(!hit)break;
       ly+=30;if(ly>H-42){ly=Math.max(34,y-46);break;}
