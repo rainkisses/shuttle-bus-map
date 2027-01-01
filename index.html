@@ -148,7 +148,7 @@ footer{margin-top:18px;color:var(--mut);font-size:13px;text-align:center;line-he
 </section>
 
 
-<footer>출퇴근버스 · 셔틀버스 노선도 · v25 · 2027-01-01<br>출처 공지: 출퇴근 26.10.12 · 셔틀 26.10.14</footer>
+<footer>출퇴근버스 · 셔틀버스 노선도 · v26 · 2027-01-01<br>출처 공지: 출퇴근 26.10.12 · 셔틀 26.10.14</footer>
 </div>
 <button class="install" id="installBtn">앱으로 설치하기</button>
 <button class="err" id="errBtn"></button>
@@ -285,7 +285,7 @@ function naverRoute(stops){
   }
   vias.sort((a,b)=>pts.indexOf(a)-pts.indexOf(b));
   const seg=st=>`${st[7].toFixed(5)},${st[6].toFixed(5)},${encodeURIComponent(st[0])},,`;
-  const host=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)?"m.map.naver.com":"map.naver.com";
+  const host=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)?"map.naver.com":"map.naver.com";
   const via=vias.length?vias.map(seg).join(":"):"-";
   return {url:`https://${host}/p/directions/${seg(pts[0])}/${seg(pts[pts.length-1])}/${via}/car`,
           first:pts[0][0],last:pts[pts.length-1][0],vias:vias.map(v=>v[0])};
