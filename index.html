@@ -76,6 +76,13 @@ h2{margin:22px 4px 10px;font-size:19px}
 .shhead{width:100%;border:0;background:#fff;font:inherit;text-align:left;padding:14px 15px;cursor:pointer;color:var(--ink)}
 .shhead .t{font-weight:800;font-size:16.5px}
 .maplink{display:inline-block;margin-top:8px;padding:7px 12px;border-radius:9px;background:#03c75a;color:#fff;font-weight:800;text-decoration:none;font-size:13px}
+.routebtn{display:block;margin-top:10px;padding:14px 16px;border-radius:14px;background:#03c75a;color:#fff;font-weight:800;font-size:16px;line-height:1.4;text-align:center;text-decoration:none;box-shadow:0 6px 16px rgba(3,199,90,.3);word-break:keep-all}
+.routebtn small{display:block;margin-top:3px;font-size:12.5px;font-weight:700;color:#dcffe9}
+.routebtns{margin-top:10px}
+.routebtns .rt{font-weight:800;font-size:15px;margin:0 4px 8px;word-break:keep-all}
+.routebtns .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.routebtns .routebtn{margin-top:0;padding:12px 10px;font-size:14.5px}
+@media(max-width:420px){.routebtns .grid{grid-template-columns:1fr}}
 .tag{float:right;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;background:#e2f1fd;color:#0d6fb8}
 .tag.퇴근{background:#efe7fd;color:#6a3ec9}.tag.순환{background:#e0f4e4;color:#1c7a38}
 .shhead .tm{display:block;margin-top:6px;color:#d67d00;font-weight:900;font-size:14.5px}
@@ -119,6 +126,7 @@ footer{margin-top:18px;color:var(--mut);font-size:13px;text-align:center;line-he
 </div>
 <div class="summary" id="summary" style="margin-top:12px"></div>
 <div class="nextbus" id="nextBus"></div>
+<div class="routebtns" id="routeBtns"></div>
 <section class="mapcard" aria-label="노선 지도">
   <div class="maphead"><span id="mapTitle"></span><small>한국어 약도 · 정류장 순서 기준</small></div>
   <div id="map" role="img" aria-label="버스 노선 약도"></div>
@@ -144,7 +152,7 @@ footer{margin-top:18px;color:var(--mut);font-size:13px;text-align:center;line-he
 </section>
 
 
-<footer>출퇴근버스 · 셔틀버스 노선도 · v21 · 2027-01-01<br>출처 공지: 출퇴근 26.10.12 · 셔틀 26.10.14</footer>
+<footer>출퇴근버스 · 셔틀버스 노선도 · v23 · 2027-01-01<br>출처 공지: 출퇴근 26.10.12 · 셔틀 26.10.14</footer>
 </div>
 <button class="install" id="installBtn">앱으로 설치하기</button>
 <button class="err" id="errBtn"></button>
@@ -261,8 +269,31 @@ function select(i,scrollList){
   sel=(sel===i?-1:i);renderMap(DATA[car][dir].stops);renderList();showDetail();
   if(sel>=0&&scrollList){const el=document.querySelector(`.item[data-i="${sel}"]`);if(el)el.scrollIntoView({block:"center"});}
 }
+function naverSegUrl(pts){
+  const seg=s=>`${s[7].toFixed(5)},${s[6].toFixed(5)},${encodeURIComponent(s[0])},,`;
+  const host=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)?"m.map.naver.com":"map.naver.com";
+  const vias=pts.slice(1,-1);
+  const via=vias.length?vias.map(seg).join(":"):"-";
+  return `https://${host}/p/directions/${seg(pts[0])}/${seg(pts[pts.length-1])}/${via}/car`;
+}
+function renderRouteBtns(stops){
+  // 같은 좌표가 이어지는 소내 구간 등은 한 지점으로 합치되 원래 정류장 번호는 유지
+  const pts=[];
+  stops.forEach((s,i)=>{const q=pts[pts.length-1];if(!q||q[6]!==s[6]||q[7]!==s[7])pts.push([...s,i+1]);});
+  const n=pts.length,segs=[];
+  // 출발+경유5+도착=7곳씩, 다음 구간은 앞 구간 끝 정류장에서 시작해 쭉 이어짐
+  for(let a=0;a<n-1;a+=6){
+    const b=Math.min(a+6,n-1);
+    segs.push(pts.slice(a,b+1));
+    if(b===n-1)break;
+  }
+  $("#routeBtns").innerHTML=`<p class="rt">네이버지도 길찾기로 정류장 순서대로 구간구간 보기</p><div class="grid">`+
+    segs.map(g=>`<a class="routebtn" target="_blank" rel="noopener" href="${naverSegUrl(g)}">${g[0][8]}~${g[g.length-1][8]}번 정류장 구간<small>${esc(g[0][0])} → ${esc(g[g.length-1][0])}</small></a>`).join("")+
+    `</div>`;
+}
 function render(){
   const r=DATA[car][dir],stops=r.stops;
+  renderRouteBtns(stops);
   $("#summary").innerHTML=`<span class="big">${esc(r.start)}</span><span>→ ${esc(stops[stops.length-1][0])}</span><span class="cnt">총 ${stops.length}개 정류장</span>`;
   $("#mapTitle").textContent=r.label+" 노선";
   $("#listTitle").textContent=r.label+" · 정류장 순서";
