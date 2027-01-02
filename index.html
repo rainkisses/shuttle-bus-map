@@ -148,7 +148,7 @@ footer{margin-top:18px;color:var(--mut);font-size:13px;text-align:center;line-he
 </section>
 
 
-<footer>출퇴근버스 · 셔틀버스 노선도 · v38 · 2027-01-01<br>출처 공지: 출퇴근 26.10.12 · 셔틀 26.10.14</footer>
+<footer>출퇴근버스 · 셔틀버스 노선도 · v39 · 2027-01-02<br>출처 공지: 출퇴근 26.10.12 · 셔틀 26.10.14</footer>
 </div>
 <button class="install" id="installBtn">앱으로 설치하기</button>
 <button class="err" id="errBtn"></button>
@@ -328,25 +328,57 @@ function select(i,scrollList){
   sel=(sel===i?-1:i);renderMap(DATA[car][dir].stops);renderList();showDetail();
   if(sel>=0&&scrollList){const el=document.querySelector(`.item[data-i="${sel}"]`);if(el)el.scrollIntoView({block:"center"});}
 }
+// 호차·방향별 수동 경유지 (2027-01-02 똑띠 기준 적용)
+// 원칙: 실제 버스 형상의 분기·회전 직후 지점, 진행방향 차선 쪽 가로변 핀.
+// 반석역 BRT 중앙승강장·교차로 정중앙·단지 내부 지점은 경유지로 쓰지 않는다.
+// 거리 균등 분할은 수동 목록이 없을 때만 쓰는 폴백이다.
+const VIA={
+ "1-go":["보람아파트","만년무궁화아파트","월평동이마트","열매마을5단지","반석역"],
+ "1-back":["지족역","열매마을8단지","월평역","초원아파트","보람아파트"],
+ "2-go":["도마동 교육청","가수원육교","대정동 교촌주유소","구)유성중학교","반석역"],
+ "2-back":["구암역","대정동교도소","건양대병원입구 시외버스","가수원","복수동"],
+ "3-go":["갈리리교회","국화아파트","수협(둔산지점)","장대4가","반석역"],
+ "3-back":["갈마초교","수협둔산지점","둥지아파트","농수산시장","한남대 후문입구"],
+ "4-go":["경성스포츠","니즈웰약국","아이파크시티","유성온천역","반석역"],
+ "4-back":["궁동4가","충대 앞","유성온천역","아이파크시티","내동초교"],
+ "5-go":["가락마을10단지","가락마을1단지","다정프라자 앞","새뜸마을7단지","첫마을7단지"],
+ "5-back":["첫마을7단지","새뜸마을10단지","다정프라자","가락마을7단지","범지기마을3단지"],
+ "6-go":["수루배마을6단지","세종지방경찰청","스마트허브빌딩","펠리체타워","세종터미널"],
+ "6-back":["세종터미널","펠리체타워","스마트허브빌딩","새샘마을3단지","반곡고교"],
+ "7-go":["테크노6단지","전민동 세종아파트","신성동 한울아파트","자운대4가","자운대국민은행"],
+ "7-back":["자운대4가","신성동 하나아파트","연구단지4가","테크노11단지","테크노6단지"],
+ "8-go":["경성큰마을 육교","띠울석갈비","자이아파트 상가","송림마을","반석역"],
+ "8-back":["유성선병원","죽동네거리육교","봉명동우체국","코젤병원","KT연수원"]
+};
 function naverRoute(stops){
   // 같은 좌표가 이어지는 소내 구간은 한 지점으로 합침
   const pts=[];
   stops.forEach(st=>{const q=pts[pts.length-1];if(!q||q[6]!==st[6]||q[7]!==st[7])pts.push(st);});
-  // 중간 정류장 중 경유지 5곳을 전체 거리 기준 적당한 지점으로 고름
-  const dist=(a,b)=>Math.hypot((a[6]-b[6])*111320,(a[7]-b[7])*88800);
-  const cum=[0];
-  for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+dist(pts[i-1],pts[i]));
-  const total=cum[cum.length-1],vias=[];
-  for(let k=1;k<=5;k++){
-    const target=total*k/6;let best=-1,bd=1e18;
-    for(let i=1;i<pts.length-1;i++){
-      if(vias.includes(pts[i]))continue;
-      const d=Math.abs(cum[i]-target);
-      if(d<bd){bd=d;best=i;}
-    }
-    if(best>0)vias.push(pts[best]);
-  }
+  // 수동 경유지 우선: 이름으로 찾고, 출발·도착과 겹치거나 못 찾으면 제외
+  let vias=[];
+  const manual=VIA[car+"-"+dir]||[];
+  manual.forEach(name=>{
+    const i=pts.findIndex((st,j)=>j>0&&j<pts.length-1&&st[0]===name);
+    if(i>0&&!vias.includes(pts[i]))vias.push(pts[i]);
+  });
   vias.sort((a,b)=>pts.indexOf(a)-pts.indexOf(b));
+  if(vias.length<5){
+    // 폴백: 중간 정류장 중 경유지를 전체 거리 기준 적당한 지점으로 고름
+    const dist=(a,b)=>Math.hypot((a[6]-b[6])*111320,(a[7]-b[7])*88800);
+    const cum=[0];
+    for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+dist(pts[i-1],pts[i]));
+    const total=cum[cum.length-1];vias=[];
+    for(let k=1;k<=5;k++){
+      const target=total*k/6;let best=-1,bd=1e18;
+      for(let i=1;i<pts.length-1;i++){
+        if(vias.includes(pts[i]))continue;
+        const d=Math.abs(cum[i]-target);
+        if(d<bd){bd=d;best=i;}
+      }
+      if(best>0)vias.push(pts[best]);
+    }
+    vias.sort((a,b)=>pts.indexOf(a)-pts.indexOf(b));
+  }
   const a=pts[0],b=pts[pts.length-1];
   const params={slat:a[6],slng:a[7],sname:a[0],dlat:b[6],dlng:b[7],dname:b[0]};
   vias.forEach((v,i)=>{params["v"+(i+1)+"lat"]=v[6];params["v"+(i+1)+"lng"]=v[7];params["v"+(i+1)+"name"]=v[0];});
