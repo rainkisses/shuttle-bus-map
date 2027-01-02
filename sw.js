@@ -1,4 +1,4 @@
-const CACHE = "shuttle-bus-map-v41";
+const CACHE = "shuttle-bus-map-v42";
 self.addEventListener("install", (e) => { self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
   e.waitUntil(
